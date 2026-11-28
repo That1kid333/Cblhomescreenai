@@ -8,7 +8,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { APP_URL, PARTNER_CHECKOUT_URL, SUPABASE_ANON_KEY } from '../lib/constants';
+import { PARTNER_CHECKOUT_URL, SUPABASE_ANON_KEY } from '../lib/constants';
 import { captureRefFromUrl, getStoredRef } from '../lib/referral';
 
 type Plan = 'bronze' | 'silver' | 'gold';
@@ -335,7 +335,7 @@ export function PartnerRestaurants() {
         <div className="band-inner">
           <h2>Ready to get <span className="it">listed?</span></h2>
           <p>Apply in minutes. Pick your tier and we'll get your restaurant live across the CBL platform.</p>
-          <a className="apply" href={`${APP_URL}/partner/signup`} target="_blank" rel="noopener noreferrer">Apply Now →</a>
+          <a className="apply" href="#plans">Apply Now →</a>
         </div>
       </section>
     </main>

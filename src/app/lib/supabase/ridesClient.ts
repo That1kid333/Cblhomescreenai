@@ -26,20 +26,30 @@ export type Partner = {
   website_url: string | null;
   referral_code: string;
   directory_category: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  /** Paid restaurant plan: gold | silver | bronze. Set = paid placement (Sponsored). */
+  plan_tier?: string | null;
 };
 
 const PARTNER_COLUMNS =
-  'id, business_name, business_type, description, address, city, state, logo_url, website_url, referral_code, directory_category';
+  'id, business_name, business_type, description, address, city, state, logo_url, website_url, referral_code, directory_category, latitude, longitude';
+// plan_tier arrives with migration 20261128180000 in the app repo. If the site deploys
+// first, the query falls back to the older columns instead of showing no partners.
+const PARTNER_COLUMNS_WITH_PLAN = PARTNER_COLUMNS + ', plan_tier';
 
 export async function getActivePartners(opts: { city?: string; businessType?: string } = {}): Promise<Partner[]> {
-  let query = ridesClient
-    .from('partners_directory')
-    .select(PARTNER_COLUMNS);
+  const run = (columns: string) => {
+    let query = ridesClient.from('partners_directory').select(columns);
+    if (opts.businessType) query = query.eq('business_type', opts.businessType);
+    if (opts.city) query = query.ilike('city', opts.city);
+    return query;
+  };
 
-  if (opts.businessType) query = query.eq('business_type', opts.businessType);
-  if (opts.city) query = query.ilike('city', opts.city);
-
-  const { data, error } = await query;
+  let { data, error } = await run(PARTNER_COLUMNS_WITH_PLAN);
+  if (error) {
+    ({ data, error } = await run(PARTNER_COLUMNS));
+  }
   if (error) {
     console.error('[ridesClient] getActivePartners failed:', error.message);
     return [];
