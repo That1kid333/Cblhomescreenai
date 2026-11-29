@@ -263,7 +263,7 @@ export function PartnerRestaurants() {
           <div className="pricing-grid">
             <div className="pricing-card">
               <div className="pricing-tier-label">Bronze Tier</div>
-              <div className="pricing-price">$49<span>/yr</span></div>
+              <div className="pricing-price">$99<span>/yr</span></div>
               <div className="pricing-divider" />
               <ul className="pricing-list">
                 <li>Post on CBL Directory</li>
