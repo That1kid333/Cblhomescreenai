@@ -299,7 +299,6 @@ export function PartnerRestaurants() {
               <div className="pricing-price">$299<span>/yr</span></div>
               <div className="pricing-divider" />
               <ul className="pricing-list">
-                <li><strong>CBL App Delivery Service</strong> — set up your own delivery through the CBL app <span className="gold-flag">Gold exclusive</span></li>
                 <li>Placement on Rotating Top Banner</li>
                 <li>Sponsored Spot above standard listings on Eats &amp; Drinks (shown first)</li>
                 <li>Top Search on our CBL Directory (Ex. Restaurant/Bar)</li>
@@ -307,6 +306,9 @@ export function PartnerRestaurants() {
                 <li>Social Media Posts</li>
                 <li>Fundraising Solutions</li>
                 <li>Door Sticker 12&quot; x 12&quot; (1) &amp; Table Stickers (8)</li>
+                {/* Delivery opens city by city once an area has about 10 restaurants and
+                    15 drivers (Justin's recap, Nov 29 2026), so it isn't promised as live. */}
+                <li><strong>CBL App Delivery</strong> — delivery with your own drivers, opening city by city <span className="gold-flag">Coming soon</span></li>
               </ul>
               <button className="pricing-cta" onClick={() => startCheckout('gold')} disabled={!!loadingPlan}>
                 {loadingPlan === 'gold' ? 'Loading…' : 'Sign Up →'}

@@ -2672,13 +2672,13 @@ function PartnerBand() {
           <h3>Become a CBL Partner</h3>
           <p>
             Silver and Gold partners move to the top of the page. Every partner gets full access to
-            the website and app, and Gold can even build
-            its own delivery driver network. Reach members and drivers exploring your neighborhood.
+            the website and app, and Gold will add delivery with your own drivers as it opens
+            city by city. Reach members and drivers exploring your neighborhood.
           </p>
           <ul>
             <li>Spotlight placement above standard listings</li>
             <li>Full website &amp; app access + sponsored profile</li>
-            <li>Build your own delivery driver network</li>
+            <li>Delivery with your own drivers, coming soon</li>
             <li>Reach CBL members and local drivers</li>
           </ul>
           <Link to="/partner-restaurants" className="cta">
