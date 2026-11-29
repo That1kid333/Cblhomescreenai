@@ -7,7 +7,7 @@ import {
 import { PlatformNotice } from '../components/PlatformNotice';
 import { useAuth } from '../lib/auth';
 import { getActivePartners, type Partner } from '../lib/supabase/ridesClient';
-import { isPaidPlacement, sortByPlan } from '../lib/partnerPlan';
+import { hasTopSpot, isPaidPlacement, sortByPlan } from '../lib/partnerPlan';
 
 // Great-circle distance in miles — used to order results closest-first.
 function milesBetween(a: Coords, b: [number, number]): number {
@@ -228,9 +228,9 @@ function LocationBar({
  */
 
 // ── CBL partner restaurants (Nov 28, 2026) ──────────────────────────────────
-// Restaurants with a CBL partner account and their directory listing switched on
-// show above the standard list, paid plans first (Gold, Silver, Bronze), each
-// nearest first. A paid plan is a paid placement, so its card says "Sponsored".
+// Silver and Gold partners (directory listing switched on) show above the standard
+// list, Gold first, each nearest first, with a "Sponsored" tag. Bronze and unpaid
+// partners don't get this top spot (Keith, Nov 29, 2026); they list in the Directory.
 const PARTNER_RADIUS_MI = 30;
 const RESTAURANT_WORDS = ['restaurant', 'eats', 'eatery', 'diner', 'cafe', 'café', 'pizza', 'coffee', 'bakery', 'bistro', 'grill', 'bar', 'pub', 'brewery', 'tavern'];
 let partnersOnce: Promise<Partner[]> | null = null;
@@ -278,6 +278,7 @@ function usePartnerRestaurants(coords: Coords | null, city: string, cuisine: str
     const c = city.trim().toLowerCase();
     const near = all
       .filter(isRestaurantPartner)
+      .filter((p) => hasTopSpot(p.plan_tier))
       .filter((p) => partnerMatchesCuisine(p, cuisine))
       .map((p) => {
         const hasCoord = p.latitude != null && p.longitude != null;
@@ -1525,8 +1526,8 @@ function PartnerStrip() {
     <aside className="partner-strip">
       <span className="tag">For restaurants</span>
       <span className="msg">
-        <b>Become a CBL Partner</b> — move to the top of the page and get full access to the
-        website and app.
+        <b>Become a CBL Partner</b>. Silver and Gold partners move to the top of the page, and
+        every partner gets full access to the website and app.
       </span>
       <Link to="/partner-restaurants" className="cta">
         Learn More →
@@ -2670,9 +2671,9 @@ function PartnerBand() {
           <div className="tag">For restaurants</div>
           <h3>Become a CBL Partner</h3>
           <p>
-            Move to the top of the page, get full access to the website and app, and even build
-            your own delivery driver network — with direct exposure to members and drivers
-            exploring your neighborhood.
+            Silver and Gold partners move to the top of the page. Every partner gets full access to
+            the website and app, and Gold can even build
+            its own delivery driver network. Reach members and drivers exploring your neighborhood.
           </p>
           <ul>
             <li>Spotlight placement above standard listings</li>

@@ -17,6 +17,12 @@ export function isPaidPlacement(tier: string | null | undefined): boolean {
   return planRank(tier) > 0;
 }
 
+/** The Sponsored top spot above the standard listings is for Silver and Gold only
+ *  (Keith, Nov 29, 2026). Bronze is a plain directory listing, still tagged Sponsored. */
+export function hasTopSpot(tier: string | null | undefined): boolean {
+  return planRank(tier) >= 2;
+}
+
 /** Stable: higher plan first, otherwise the list's own order (e.g. nearest first). */
 export function sortByPlan<T extends { plan_tier?: string | null }>(list: T[]): T[] {
   return list

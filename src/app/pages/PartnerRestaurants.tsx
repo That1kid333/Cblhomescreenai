@@ -21,7 +21,7 @@ const ITALIC = "'Playfair Display', serif";
 const MAP_BG = '/eats/imagery/cbl-map-backdrop.jpg';
 
 const BENEFITS = [
-  { rev: 'Spotlight', name: 'Featured Placement', sub: 'Eats & Drinks page', note: 'Appear above standard listings with a sponsored badge and a full profile.' },
+  { rev: 'Spotlight', name: 'Featured Placement', sub: 'Eats & Drinks page', note: 'Silver and Gold appear above standard listings with a sponsored badge and a full profile.' },
   { rev: 'Coupons', name: 'Promos & Deals', sub: 'Member offers', note: 'Run coupon opportunities that reach CBL members and local drivers.' },
   { rev: 'Social', name: 'Posts & Fundraising', sub: 'Built into every tier', note: 'Social media posts plus fundraising solutions to drive new traffic.' },
 ];
@@ -222,9 +222,9 @@ export function PartnerRestaurants() {
             </span>
           </h1>
           <p className="lede">
-            Claim a sponsored spot on the Eats &amp; Drinks page — featured above standard listings
-            with a partner badge and a full profile — and reach CBL members and local drivers
-            exploring your city.
+            Get listed on CityBucketList, and with Silver or Gold claim a sponsored spot on the
+            Eats &amp; Drinks page, featured above standard listings with a partner badge and a full
+            profile. Reach CBL members and local drivers exploring your city.
           </p>
           <a className="apply" href="#plans" style={{ marginTop: 22 }}>See Plans →</a>
         </div>
@@ -282,6 +282,7 @@ export function PartnerRestaurants() {
               <div className="pricing-price">$199<span>/yr</span></div>
               <div className="pricing-divider" />
               <ul className="pricing-list">
+                <li>Sponsored Spot above standard listings on Eats &amp; Drinks</li>
                 <li>Top Search on our CBL Directory (Ex. Restaurant/Bar)</li>
                 <li>Coupon Opportunities</li>
                 <li>Social Media Posts</li>
@@ -300,6 +301,7 @@ export function PartnerRestaurants() {
               <ul className="pricing-list">
                 <li><strong>CBL App Delivery Service</strong> — set up your own delivery through the CBL app <span className="gold-flag">Gold exclusive</span></li>
                 <li>Placement on Rotating Top Banner</li>
+                <li>Sponsored Spot above standard listings on Eats &amp; Drinks (shown first)</li>
                 <li>Top Search on our CBL Directory (Ex. Restaurant/Bar)</li>
                 <li>Coupon Opportunities</li>
                 <li>Social Media Posts</li>
