@@ -58,8 +58,9 @@ export const FAQ_DATA: { question: string; answer: string }[] = [
     question: 'Does City Bucket List take a percentage of rides?',
     // The fee rule changed on Aug 17 2026 (flat 4.6% + $0.50, fare only, never the tip) and
     // again on Nov 11 2026 (margin-targeted, tip included, since the flat rate lost money on
-    // generously-tipped rides). The round-up wording here predates both.
-    answer: 'Yes, for card payments only. A transparent platform and processing fee is added to the fare, covering the real cost of processing your payment (including any tip), and shown in full before you book. In-person payments have no fee. 100% of the fare goes directly to your driver; the fee supports the platform, not the driver\'s earnings.',
+    // generously-tipped rides), and on Nov 29 2026 to 3.5% + $0.30 on fare + tip. Must match
+    // src/lib/serviceFee.ts in the app repo.
+    answer: 'Only on card payments. A 3.5% + $0.30 card processing fee is added on top of the fare and any tip, and shown in full before you book. In-person payments have no fee. 100% of the fare and tip go to your driver; the fee covers card processing. On-demand Uber and Lyft rides have no CBL fee at all: you pay Uber or Lyft directly.',
   },
   {
     question: 'What kind of rides can Riders schedule?',
