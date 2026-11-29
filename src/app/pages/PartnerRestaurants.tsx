@@ -110,7 +110,7 @@ const CSS = `
 .cbl-partner-rest .pricing-card { background:#111; border:1px solid rgba(255,255,255,.08); border-radius:18px 0 18px 0; padding:32px 30px 28px; display:flex; flex-direction:column; gap:0; transition:transform .35s, border-color .35s; animation:cbl-reveal .6s cubic-bezier(.2,.8,.2,1) both; position:relative; overflow:hidden; }
 .cbl-partner-rest .pricing-card:hover { transform:translateY(-5px); border-color:rgba(201,151,66,.4); }
 .cbl-partner-rest .pricing-card.gold-card { background:linear-gradient(145deg,#181408,#120f04); border-color:rgba(201,151,66,.55); box-shadow:0 0 40px rgba(201,151,66,.08); }
-.cbl-partner-rest .pricing-card.gold-card::before { content:'MOST POPULAR'; position:absolute; top:0; right:0; background:${GOLD}; color:#000; font-family:${MONO}; font-size:9px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; padding:5px 14px; border-radius:0 0 0 10px; }
+/* No "Most popular" tag on Gold (Keith, Nov 29 2026). */
 .cbl-partner-rest .pricing-tier-label { font-family:${MONO}; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:${GOLD}; margin-bottom:10px; font-weight:700; }
 .cbl-partner-rest .pricing-price { font-family:${DISPLAY}; font-weight:900; font-size:clamp(42px,5vw,64px); line-height:1; color:#fff; letter-spacing:-.02em; margin-bottom:20px; }
 .cbl-partner-rest .pricing-price span { font-size:.38em; font-weight:700; color:#888; vertical-align:middle; margin-left:4px; letter-spacing:.06em; }
@@ -308,6 +308,7 @@ export function PartnerRestaurants() {
                 <li>Door Sticker 12&quot; x 12&quot; (1) &amp; Table Stickers (8)</li>
                 {/* Delivery opens city by city once an area has about 10 restaurants and
                     15 drivers (Justin's recap, Nov 29 2026), so it isn't promised as live. */}
+                <li><strong>Bring your own delivery drivers</strong> (optional) — staff or friends with a car sign up with your code, and you earn $5 for each one who becomes a paying member</li>
                 <li><strong>CBL App Delivery</strong> — delivery with your own drivers, opening city by city <span className="gold-flag">Coming soon</span></li>
               </ul>
               <button className="pricing-cta" onClick={() => startCheckout('gold')} disabled={!!loadingPlan}>
