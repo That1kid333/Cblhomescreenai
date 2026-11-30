@@ -7,6 +7,7 @@ import { logAffiliateClick } from "../lib/clickLog";
 import wordmark from "../../assets/4e362ee0a6833a98e4906d2c5dffb87be8775f8e.png";
 import { APP_URL, RIDER_BOOK_URL } from "../lib/constants";
 import { getActivePartners, getDirectoryListings, type Partner } from "../lib/supabase/ridesClient";
+import { isPaidPlacement, sortByPlan } from "../lib/partnerPlan";
 import { type DirectoryListing } from "../lib/supabase/directoryClient";
 import { authClient, postDirectoryListing, getMyDriverProfile, type MyDriverProfile } from "../lib/supabase/authClient";
 import { studioIsAdmin } from "../lib/blog";
@@ -885,7 +886,10 @@ function partnerToCard(p: Partner): Listing {
     desc: p.description || "",
     price: "CBL Partner",
     img: p.logo_url || undefined,
-    badges: [{ t: "★ CBL Partner", k: "feat" }],
+    // A paid plan is a paid placement, so it says so (Nov 28, 2026).
+    badges: isPaidPlacement(p.plan_tier)
+      ? [{ t: "Sponsored", k: "feat" }, { t: "CBL Partner" }]
+      : [{ t: "★ CBL Partner", k: "feat" }],
     featured: true,
     placeholder: !p.logo_url,
   };
@@ -3346,7 +3350,8 @@ export function Directory() {
     if (cat === "RESTAURANTS" && shopCuisine !== "ALL") {
       inCategory = inCategory.filter((p) => matchesCuisine(p, shopCuisine));
     }
-    return filterByLocation(inCategory);
+    // Paid plans first: Gold, Silver, Bronze, then other partners.
+    return sortByPlan(filterByLocation(inCategory));
   }, [partners, cat, shopCuisine, city, state, scope, searchCoords, cityGeo]);
 
   // We rarely have 6 real partners yet in any given category/location, so

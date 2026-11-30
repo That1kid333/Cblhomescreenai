@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, createContext, useContext } from 'react';
+import { useState, useEffect, useRef, useMemo, createContext, useContext } from 'react';
 import { Link } from 'react-router';
 import {
   useVisitorLocation, displayCity, readBrowseCity, storeBrowseCity, gpsProblemMessage,
@@ -6,6 +6,8 @@ import {
 } from '../lib/location';
 import { PlatformNotice } from '../components/PlatformNotice';
 import { useAuth } from '../lib/auth';
+import { getActivePartners, type Partner } from '../lib/supabase/ridesClient';
+import { hasTopSpot, isPaidPlacement, sortByPlan } from '../lib/partnerPlan';
 
 // Great-circle distance in miles — used to order results closest-first.
 function milesBetween(a: Coords, b: [number, number]): number {
@@ -225,6 +227,89 @@ function LocationBar({
  * headers, Playfair Display for the editorial italic accents.
  */
 
+// ── CBL partner restaurants (Nov 28, 2026) ──────────────────────────────────
+// Silver and Gold partners (directory listing switched on) show above the standard
+// list, Gold first, each nearest first, with a "Sponsored" tag. Bronze and unpaid
+// partners don't get this top spot (Keith, Nov 29, 2026); they list in the Directory.
+const PARTNER_RADIUS_MI = 30;
+const RESTAURANT_WORDS = ['restaurant', 'eats', 'eatery', 'diner', 'cafe', 'café', 'pizza', 'coffee', 'bakery', 'bistro', 'grill', 'bar', 'pub', 'brewery', 'tavern'];
+let partnersOnce: Promise<Partner[]> | null = null;
+
+function isRestaurantPartner(p: Partner): boolean {
+  const text = `${p.business_type ?? ''} ${p.directory_category ?? ''}`.toLowerCase();
+  return RESTAURANT_WORDS.some((w) => text.includes(w));
+}
+
+function partnerMatchesCuisine(p: Partner, cuisine: string | null): boolean {
+  if (!cuisine || cuisine === 'ALL') return true;
+  const text = `${p.business_type ?? ''} ${p.directory_category ?? ''} ${p.description ?? ''}`.toLowerCase();
+  return text.includes(cuisine.toLowerCase());
+}
+
+function partnerToRestaurant(p: Partner): Restaurant {
+  return {
+    id: 'partner-' + p.id,
+    name: p.business_name,
+    rating: 0,
+    reviews: 0,
+    price: '',
+    open: false, // partners have no hours here, so no "Open Now" claim
+    address: [p.address, p.city].filter(Boolean).join(', '),
+    meal: ['BREAKFAST', 'LUNCH', 'DINNER', 'DESSERT'],
+    cuisine: [],
+    description: p.description || 'A local CityBucketList partner.',
+    image: p.logo_url || IMG + 'cbl-map-backdrop.jpg',
+    coord: [p.latitude ?? 0, p.longitude ?? 0],
+    website: p.website_url || undefined,
+    partner: true,
+    partnerTier: p.plan_tier ?? null,
+  };
+}
+
+function usePartnerRestaurants(coords: Coords | null, city: string, cuisine: string | null): Restaurant[] {
+  const [all, setAll] = useState<Partner[]>([]);
+  useEffect(() => {
+    let alive = true;
+    partnersOnce ??= getActivePartners();
+    partnersOnce.then((list) => { if (alive) setAll(list); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return useMemo(() => {
+    const c = city.trim().toLowerCase();
+    const near = all
+      .filter(isRestaurantPartner)
+      .filter((p) => hasTopSpot(p.plan_tier))
+      .filter((p) => partnerMatchesCuisine(p, cuisine))
+      .map((p) => {
+        const hasCoord = p.latitude != null && p.longitude != null;
+        const miles = coords && hasCoord ? milesBetween(coords, [p.latitude as number, p.longitude as number]) : null;
+        return { p, miles };
+      })
+      .filter(({ p, miles }) => {
+        if (miles != null) return miles <= PARTNER_RADIUS_MI;
+        const pc = (p.city ?? '').trim().toLowerCase();
+        return !!pc && !!c && (pc === c || pc.includes(c) || c.includes(pc));
+      })
+      .sort((a, b) => (a.miles ?? Number.POSITIVE_INFINITY) - (b.miles ?? Number.POSITIVE_INFINITY))
+      .map(({ p }) => p);
+    return sortByPlan(near).map(partnerToRestaurant);
+  }, [all, coords?.lat, coords?.lng, city, cuisine]);
+}
+
+/** Drop anything that duplicates a partner already shown above it. */
+function withoutPartners<T extends { name: string }>(list: T[], partners: { name: string }[]): T[] {
+  if (!partners.length) return list;
+  const names = partners.map((p) => p.name.trim().toLowerCase()).filter(Boolean);
+  return list.filter((r) => {
+    const n = r.name.trim().toLowerCase();
+    return !names.some((pn) => n === pn || n.includes(pn) || pn.includes(n));
+  });
+}
+
+function partnerLabel(r: Restaurant): string {
+  return isPaidPlacement(r.partnerTier) ? 'Sponsored' : 'CBL Partner';
+}
+
 // ── Restaurant data (from design lib/data.jsx) ──────────────────────────────
 type Restaurant = {
   id: string;
@@ -249,6 +334,11 @@ type Restaurant = {
   phone?: string;
   reservable?: boolean; // legacy/no longer read — the OpenTable button now shows only when `reserveUrl` is set
   reserveUrl?: string; // direct OpenTable/Resy page; else we search OpenTable by name+location
+  /** A CBL partner account (from partners_directory), not a curated or Google pick.
+   *  Partners have no review score, so cards show the partner label instead. */
+  partner?: boolean;
+  /** Paid plan (gold/silver/bronze). Set = paid placement, labelled Sponsored. */
+  partnerTier?: string | null;
 };
 
 const RESTAURANTS: Restaurant[] = [
@@ -1250,6 +1340,7 @@ const DESKTOP_CSS = `
   color:#C99742; background:rgba(0,0,0,.6); padding:5px 10px;
   border:1px solid rgba(201,151,66,.4); backdrop-filter:blur(6px);
 }
+.cbl-eats .card .tag.partner-tag { background:${GOLD}; color:#000; border-color:${GOLD}; font-weight:800; }
 .cbl-eats .card .body { padding:22px 22px 20px; display:flex; flex-direction:column; gap:10px; flex:1; }
 .cbl-eats .card h3 {
   margin:0; font-family:${DISPLAY}; font-size:28px; font-weight:800; line-height:1;
@@ -1380,6 +1471,7 @@ function RestaurantCard({ r }: { r: Restaurant }) {
     <article className="card">
       <div className="img" style={{ backgroundImage: `url(${r.image})` }}>
         <div className="tags">
+          {r.partner && <span className="tag partner-tag">{partnerLabel(r)}</span>}
           {r.cuisine.slice(0, 2).map((c) => (
             <span key={c} className="tag">
               {c}
@@ -1392,15 +1484,21 @@ function RestaurantCard({ r }: { r: Restaurant }) {
         <div className="address">{r.address}</div>
         <p className="desc">{r.description}</p>
         <div className="meta">
-          <div className="rating">
-            <BucketGlyph value={Math.round(r.rating)} />
-            <b>{r.rating.toFixed(1)}</b>
-            <span className="r">({r.reviews.toLocaleString()})</span>
-          </div>
-          <span className="dot" />
-          <span className="price">{r.price}</span>
-          <span className="dot" />
-          <span className="open">Open Now</span>
+          {r.partner ? (
+            <span className="open">{r.partnerTier ? 'Sponsored · CBL Partner' : 'CBL Partner'}</span>
+          ) : (
+            <>
+              <div className="rating">
+                <BucketGlyph value={Math.round(r.rating)} />
+                <b>{r.rating.toFixed(1)}</b>
+                <span className="r">({r.reviews.toLocaleString()})</span>
+              </div>
+              <span className="dot" />
+              <span className="price">{r.price}</span>
+              <span className="dot" />
+              <span className="open">Open Now</span>
+            </>
+          )}
         </div>
         <div className="cta-row">
           {canReserve(r) && (
@@ -1428,8 +1526,8 @@ function PartnerStrip() {
     <aside className="partner-strip">
       <span className="tag">For restaurants</span>
       <span className="msg">
-        <b>Become a CBL Partner</b> — move to the top of the page and get full access to the
-        website and app.
+        <b>Become a CBL Partner</b>. Silver and Gold partners move to the top of the page, and
+        every partner gets full access to the website and app.
       </span>
       <Link to="/partner-restaurants" className="cta">
         Learn More →
@@ -1584,6 +1682,7 @@ function DesktopEats({
   coords: Coords | null;
 }) {
   const live = useLivePlaces(coords, !!coords, meal, cuisine);
+  const partnerSpots = usePartnerRestaurants(coords, city, cuisine);
   // Curated seed + sponsored Square Cafe are the Pittsburgh home-market feature;
   // everywhere else runs on the live Google results only.
   const filtered = inPittsburgh
@@ -1595,7 +1694,11 @@ function DesktopEats({
   const featuredShown = !!featured && filtered.some((r) => r.id === featured.id);
   // Live Google results (real photos/ratings) when available; else curated seed
   // — either way, ordered closest-to-you first.
-  const rest = byDistance(live ?? filtered.filter((r) => !r.sponsored), coords);
+  const restAll = byDistance(live ?? filtered.filter((r) => !r.sponsored), coords);
+  // Partner accounts sit above the standard list (paid plans first); the hand-built
+  // spotlight already covers its own partner, so it isn't repeated.
+  const partners = featuredShown && featured ? withoutPartners(partnerSpots, [featured]) : partnerSpots;
+  const rest = withoutPartners(restAll, partners);
 
   return (
     <div className="cbl-eats-desktop">
@@ -1620,7 +1723,7 @@ function DesktopEats({
             </div>
             <p className="lede">
               {inPittsburgh
-                ? 'Real picks from the drivers, bartenders and regulars who live here. No sponsored lists, no recycled top-tens — just the rooms, plates and bar stools our team keeps coming back to.'
+                ? 'Real picks from the drivers, bartenders and regulars who live here, with sponsored partner spots clearly marked. No recycled top-tens, just the rooms, plates and bar stools our team keeps coming back to.'
                 : `The best-reviewed restaurants, cafes and bars right around ${city} — pulled live and sorted by what's closest to you.`}
             </p>
           </div>
@@ -1707,16 +1810,19 @@ function DesktopEats({
             <span className="it">for {meal === 'ALL' ? 'any time' : meal.toLowerCase()}</span>
           </h2>
           <div className="count">
-            <b>{(featuredShown ? 1 : 0) + rest.length}</b> places · {city.toUpperCase()}
+            <b>{(featuredShown ? 1 : 0) + partners.length + rest.length}</b> places · {city.toUpperCase()}
           </div>
         </div>
 
         <div className="grid">
           {featuredShown && featured && <Spotlight r={featured} />}
           <PartnerStrip />
+          {partners.map((r) => (
+            <RestaurantCard key={r.id} r={r} />
+          ))}
           {rest.length > 0 ? (
             rest.map((r) => <RestaurantCard key={r.id} r={r} />)
-          ) : !featuredShown ? (
+          ) : !featuredShown && partners.length === 0 ? (
             <div className="empty">
               <h4>
                 Finding {cuisine === 'ALL' ? '' : cuisine.toLowerCase() + ' '}spots{' '}
@@ -2130,11 +2236,25 @@ function GridCard({ r }: { r: Restaurant }) {
           </div>
           <CardCornerGlyph cuisine={r.cuisine} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10 }}>
-          <BucketRating value={Math.round(r.rating)} size={10} />
-          <span style={{ color: '#fff', fontWeight: 600 }}>{r.rating.toFixed(1)}</span>
-          <span style={{ color: '#888' }}>({r.reviews.toLocaleString()})</span>
-        </div>
+        {r.partner ? (
+          <div
+            style={{
+              fontSize: 10,
+              fontWeight: 800,
+              letterSpacing: '.14em',
+              textTransform: 'uppercase',
+              color: GOLD,
+            }}
+          >
+            {r.partnerTier ? 'Sponsored · CBL Partner' : 'CBL Partner'}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10 }}>
+            <BucketRating value={Math.round(r.rating)} size={10} />
+            <span style={{ color: '#fff', fontWeight: 600 }}>{r.rating.toFixed(1)}</span>
+            <span style={{ color: '#888' }}>({r.reviews.toLocaleString()})</span>
+          </div>
+        )}
         <div
           style={{
             fontSize: 10,
@@ -2148,7 +2268,7 @@ function GridCard({ r }: { r: Restaurant }) {
           {r.address}
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 2 }}>
-          <span
+          {!r.partner && <span
             style={{
               fontSize: 9,
               fontWeight: 700,
@@ -2161,7 +2281,7 @@ function GridCard({ r }: { r: Restaurant }) {
             }}
           >
             Open Now
-          </span>
+          </span>}
           <span style={{ color: '#888', fontSize: 11, fontWeight: 700 }}>{r.price}</span>
         </div>
         <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
@@ -2197,6 +2317,7 @@ function MobileFlow({
   cuisine,
   setCuisine,
   inPittsburgh,
+  city,
   coords,
 }: {
   meal: string;
@@ -2204,9 +2325,11 @@ function MobileFlow({
   cuisine: string | null;
   setCuisine: (c: string | null) => void;
   inPittsburgh: boolean;
+  city: string;
   coords: Coords | null;
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const partnerSpots = usePartnerRestaurants(coords, city, cuisine);
 
   const activeMeal = MOBILE_MEALS.includes(meal) ? meal : 'LUNCH';
   const inResults = !!cuisine;
@@ -2214,7 +2337,8 @@ function MobileFlow({
 
   // Square Cafe spotlight is Pittsburgh-only; live results power every city.
   const featured = inPittsburgh ? RESTAURANTS.find((r) => r.sponsored) : undefined;
-  const matches = byDistance(
+  const partners = featured ? withoutPartners(partnerSpots, [featured]) : partnerSpots;
+  const matchesAll = byDistance(
     live ??
       (inPittsburgh
         ? RESTAURANTS.filter(
@@ -2223,6 +2347,7 @@ function MobileFlow({
         : []),
     coords,
   );
+  const matches = withoutPartners(matchesAll, partners);
 
   return (
     <div className="cbl-eats-mobile" style={{ background: '#000' }}>
@@ -2406,6 +2531,20 @@ function MobileFlow({
       {/* Results */}
       <div style={{ padding: '18px 0 64px', background: '#000' }}>
         {featured && <SponsoredCard r={featured} />}
+        {partners.length > 0 && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr',
+              gap: 12,
+              padding: '18px 18px 0',
+            }}
+          >
+            {partners.map((r) => (
+              <GridCard key={r.id} r={r} />
+            ))}
+          </div>
+        )}
         {matches.length > 0 ? (
           <div
             style={{
@@ -2532,14 +2671,14 @@ function PartnerBand() {
           <div className="tag">For restaurants</div>
           <h3>Become a CBL Partner</h3>
           <p>
-            Move to the top of the page, get full access to the website and app, and even build
-            your own delivery driver network — with direct exposure to members and drivers
-            exploring your neighborhood.
+            Silver and Gold partners move to the top of the page. Every partner gets full access to
+            the website and app, and Gold will add delivery with your own drivers as it opens
+            city by city. Reach members and drivers exploring your neighborhood.
           </p>
           <ul>
             <li>Spotlight placement above standard listings</li>
             <li>Full website &amp; app access + sponsored profile</li>
-            <li>Build your own delivery driver network</li>
+            <li>Delivery with your own drivers, coming soon</li>
             <li>Reach CBL members and local drivers</li>
           </ul>
           <Link to="/partner-restaurants" className="cta">
@@ -2681,11 +2820,17 @@ function RestaurantModal({ r, onClose }: { r: Restaurant | null; onClose: () => 
           <h2>{r.name}</h2>
           <div className="maddr">{r.address}</div>
           <div className="mmeta">
-            <BucketGlyph value={Math.round(r.rating)} />
-            <b>{r.rating.toFixed(1)}</b>
-            <span>({r.reviews.toLocaleString()} reviews)</span>
-            <span>·</span>
-            <span>{r.price}</span>
+            {r.partner ? (
+              <b>{r.partnerTier ? 'Sponsored · CBL Partner' : 'CBL Partner'}</b>
+            ) : (
+              <>
+                <BucketGlyph value={Math.round(r.rating)} />
+                <b>{r.rating.toFixed(1)}</b>
+                <span>({r.reviews.toLocaleString()} reviews)</span>
+                <span>·</span>
+                <span>{r.price}</span>
+              </>
+            )}
             {openNow && (
               <>
                 <span>·</span>
@@ -2845,6 +2990,7 @@ export function EatsAndDrinks() {
         cuisine={mobileCuisine}
         setCuisine={setMobileCuisine}
         inPittsburgh={inPittsburgh}
+        city={activeCity}
         coords={searchCoords}
       />
       <PartnerBand />

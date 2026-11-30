@@ -8,7 +8,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { APP_URL, PARTNER_CHECKOUT_URL, SUPABASE_ANON_KEY } from '../lib/constants';
+import { PARTNER_CHECKOUT_URL, SUPABASE_ANON_KEY } from '../lib/constants';
 import { captureRefFromUrl, getStoredRef } from '../lib/referral';
 
 type Plan = 'bronze' | 'silver' | 'gold';
@@ -21,7 +21,7 @@ const ITALIC = "'Playfair Display', serif";
 const MAP_BG = '/eats/imagery/cbl-map-backdrop.jpg';
 
 const BENEFITS = [
-  { rev: 'Spotlight', name: 'Featured Placement', sub: 'Eats & Drinks page', note: 'Appear above standard listings with a sponsored badge and a full profile.' },
+  { rev: 'Spotlight', name: 'Featured Placement', sub: 'Eats & Drinks page', note: 'Silver and Gold appear above standard listings with a sponsored badge and a full profile.' },
   { rev: 'Coupons', name: 'Promos & Deals', sub: 'Member offers', note: 'Run coupon opportunities that reach CBL members and local drivers.' },
   { rev: 'Social', name: 'Posts & Fundraising', sub: 'Built into every tier', note: 'Social media posts plus fundraising solutions to drive new traffic.' },
 ];
@@ -110,7 +110,7 @@ const CSS = `
 .cbl-partner-rest .pricing-card { background:#111; border:1px solid rgba(255,255,255,.08); border-radius:18px 0 18px 0; padding:32px 30px 28px; display:flex; flex-direction:column; gap:0; transition:transform .35s, border-color .35s; animation:cbl-reveal .6s cubic-bezier(.2,.8,.2,1) both; position:relative; overflow:hidden; }
 .cbl-partner-rest .pricing-card:hover { transform:translateY(-5px); border-color:rgba(201,151,66,.4); }
 .cbl-partner-rest .pricing-card.gold-card { background:linear-gradient(145deg,#181408,#120f04); border-color:rgba(201,151,66,.55); box-shadow:0 0 40px rgba(201,151,66,.08); }
-.cbl-partner-rest .pricing-card.gold-card::before { content:'MOST POPULAR'; position:absolute; top:0; right:0; background:${GOLD}; color:#000; font-family:${MONO}; font-size:9px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; padding:5px 14px; border-radius:0 0 0 10px; }
+/* No "Most popular" tag on Gold (Keith, Nov 29 2026). */
 .cbl-partner-rest .pricing-tier-label { font-family:${MONO}; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:${GOLD}; margin-bottom:10px; font-weight:700; }
 .cbl-partner-rest .pricing-price { font-family:${DISPLAY}; font-weight:900; font-size:clamp(42px,5vw,64px); line-height:1; color:#fff; letter-spacing:-.02em; margin-bottom:20px; }
 .cbl-partner-rest .pricing-price span { font-size:.38em; font-weight:700; color:#888; vertical-align:middle; margin-left:4px; letter-spacing:.06em; }
@@ -222,9 +222,9 @@ export function PartnerRestaurants() {
             </span>
           </h1>
           <p className="lede">
-            Claim a sponsored spot on the Eats &amp; Drinks page — featured above standard listings
-            with a partner badge and a full profile — and reach CBL members and local drivers
-            exploring your city.
+            Get listed on CityBucketList, and with Silver or Gold claim a sponsored spot on the
+            Eats &amp; Drinks page, featured above standard listings with a partner badge and a full
+            profile. Reach CBL members and local drivers exploring your city.
           </p>
           <a className="apply" href="#plans" style={{ marginTop: 22 }}>See Plans →</a>
         </div>
@@ -263,7 +263,7 @@ export function PartnerRestaurants() {
           <div className="pricing-grid">
             <div className="pricing-card">
               <div className="pricing-tier-label">Bronze Tier</div>
-              <div className="pricing-price">$49<span>/yr</span></div>
+              <div className="pricing-price">$99<span>/yr</span></div>
               <div className="pricing-divider" />
               <ul className="pricing-list">
                 <li>Post on CBL Directory</li>
@@ -282,6 +282,7 @@ export function PartnerRestaurants() {
               <div className="pricing-price">$199<span>/yr</span></div>
               <div className="pricing-divider" />
               <ul className="pricing-list">
+                <li>Sponsored Spot above standard listings on Eats &amp; Drinks</li>
                 <li>Top Search on our CBL Directory (Ex. Restaurant/Bar)</li>
                 <li>Coupon Opportunities</li>
                 <li>Social Media Posts</li>
@@ -298,13 +299,17 @@ export function PartnerRestaurants() {
               <div className="pricing-price">$299<span>/yr</span></div>
               <div className="pricing-divider" />
               <ul className="pricing-list">
-                <li><strong>CBL App Delivery Service</strong> — set up your own delivery through the CBL app <span className="gold-flag">Gold exclusive</span></li>
                 <li>Placement on Rotating Top Banner</li>
+                <li>Sponsored Spot above standard listings on Eats &amp; Drinks (shown first)</li>
                 <li>Top Search on our CBL Directory (Ex. Restaurant/Bar)</li>
                 <li>Coupon Opportunities</li>
                 <li>Social Media Posts</li>
                 <li>Fundraising Solutions</li>
                 <li>Door Sticker 12&quot; x 12&quot; (1) &amp; Table Stickers (8)</li>
+                {/* Delivery opens city by city once an area has about 10 restaurants and
+                    15 drivers (Justin's recap, Nov 29 2026), so it isn't promised as live. */}
+                <li><strong>Bring your own delivery drivers</strong> (optional) — staff or friends with a car sign up with your code, and you earn $5 for each one who becomes a paying member</li>
+                <li><strong>CBL App Delivery</strong> — delivery with your own drivers, opening city by city <span className="gold-flag">Coming soon</span></li>
               </ul>
               <button className="pricing-cta" onClick={() => startCheckout('gold')} disabled={!!loadingPlan}>
                 {loadingPlan === 'gold' ? 'Loading…' : 'Sign Up →'}
@@ -335,7 +340,7 @@ export function PartnerRestaurants() {
         <div className="band-inner">
           <h2>Ready to get <span className="it">listed?</span></h2>
           <p>Apply in minutes. Pick your tier and we'll get your restaurant live across the CBL platform.</p>
-          <a className="apply" href={`${APP_URL}/partner/signup`} target="_blank" rel="noopener noreferrer">Apply Now →</a>
+          <a className="apply" href="#plans">Apply Now →</a>
         </div>
       </section>
     </main>
