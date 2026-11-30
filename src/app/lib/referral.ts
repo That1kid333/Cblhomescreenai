@@ -42,3 +42,46 @@ export function getStoredRef(): string | null {
     return null;
   }
 }
+
+/** Save (or clear) the code typed into the restaurant page's referral code box, so it
+ *  is the one attached at checkout. */
+export function setStoredRef(code: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (code && VALID.test(code)) localStorage.setItem(REF_KEY, code);
+    else localStorage.removeItem(REF_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** The code in this page's own URL (?ref=), if any: a fresh QR scan or link click. */
+export function refInUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = new URLSearchParams(window.location.search).get('ref');
+    return raw && VALID.test(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+const DEVICE_KEY = 'cbl_device_id';
+
+/** A random id for this browser, so a referral link opened twice from the same phone
+ *  only tells the member once. Not tied to any person. */
+export function deviceId(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id || !/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+      id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
