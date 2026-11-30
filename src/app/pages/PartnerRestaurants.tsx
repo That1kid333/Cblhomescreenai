@@ -8,8 +8,8 @@
  */
 
 import { useState, useEffect } from 'react';
-import { PARTNER_CHECKOUT_URL, SUPABASE_ANON_KEY } from '../lib/constants';
-import { captureRefFromUrl, getStoredRef } from '../lib/referral';
+import { PARTNER_CHECKOUT_URL, PARTNER_REFERRAL_URL, SUPABASE_ANON_KEY } from '../lib/constants';
+import { captureRefFromUrl, deviceId, refInUrl, setStoredRef } from '../lib/referral';
 
 type Plan = 'bronze' | 'silver' | 'gold';
 
@@ -126,6 +126,13 @@ const CSS = `
 .cbl-partner-rest .checkout-note { text-align:center; padding:13px 20px; font-family:${MONO}; font-size:13px; letter-spacing:.03em; }
 .cbl-partner-rest .checkout-note.ok { background:rgba(77,191,102,.12); border-bottom:1px solid rgba(77,191,102,.4); color:#8fe0a3; }
 .cbl-partner-rest .checkout-note.cancel { background:rgba(201,151,66,.10); border-bottom:1px solid rgba(201,151,66,.35); color:#e0c088; }
+.cbl-partner-rest .ref-box { max-width:460px; margin:0 auto 34px; text-align:center; }
+.cbl-partner-rest .ref-box label { display:block; font-family:${MONO}; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:${GOLD}; margin-bottom:10px; font-weight:700; }
+.cbl-partner-rest .ref-box input { width:100%; box-sizing:border-box; background:#111; border:1px solid rgba(201,151,66,.45); border-radius:999px; padding:13px 20px; color:#fff; font-family:${MONO}; font-size:16px; letter-spacing:.08em; text-align:center; outline:none; }
+.cbl-partner-rest .ref-box input:focus { border-color:${GOLD}; box-shadow:0 0 0 3px rgba(201,151,66,.18); }
+.cbl-partner-rest .ref-status { min-height:20px; margin-top:10px; font-family:${MONO}; font-size:13px; letter-spacing:.03em; color:#999; }
+.cbl-partner-rest .ref-status.ok { color:#8fe0a3; }
+.cbl-partner-rest .ref-status.bad { color:#f0b3b3; }
 .cbl-partner-rest .checkout-err { text-align:center; color:#f0b3b3; font-family:${MONO}; font-size:12px; letter-spacing:.03em; margin:16px 0 0; }
 
 /* CTA band */
@@ -158,18 +165,98 @@ export function PartnerRestaurants() {
     typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('checkout'),
   );
 
+  // Referral code box (Nov 30 2026). Filled in from the member's QR link (?ref=CODE) and
+  // typeable on any device, so the member keeps their 20% even when the owner signs up
+  // later on another phone or computer. Shows "Referred by Brian U." once the code checks out.
+  // Read ?ref= (and any earlier saved code) before the first render, so the box starts
+  // filled and the lookup below never clears a saved code by mistake.
+  const [refCode, setRefCode] = useState<string>(() => captureRefFromUrl() ?? '');
+  const [refName, setRefName] = useState<string | null>(null);
+  const [refState, setRefState] = useState<'idle' | 'checking' | 'found' | 'notfound'>('idle');
+
   // If a member sent this restaurant via their referral link (?ref=CODE),
   // capture + persist it so it rides into checkout and credits their commission.
   useEffect(() => {
-    captureRefFromUrl();
+    // A fresh scan of a member's QR: tell the member once (the server keeps it to one
+    // push per phone and a few a day per member).
+    const scanned = refInUrl();
+    const device = deviceId();
+    if (scanned && device) {
+      fetch(PARTNER_REFERRAL_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+        body: JSON.stringify({ action: 'opened', code: scanned, device }),
+      }).catch(() => {});
+    }
   }, []);
+
+  // Look the code up as it's typed (or prefilled) and show who referred them.
+  useEffect(() => {
+    const code = refCode.trim();
+    if (!code) {
+      setRefName(null);
+      setRefState('idle');
+      setStoredRef(null);
+      return;
+    }
+    if (!/^[A-Za-z0-9_-]{2,64}$/.test(code)) {
+      setRefName(null);
+      setRefState('notfound');
+      return;
+    }
+    setRefState('checking');
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch(PARTNER_REFERRAL_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ action: 'lookup', code }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (data?.found) {
+          setRefName(String(data.name || ''));
+          setRefState('found');
+          setStoredRef(code);
+        } else {
+          setRefName(null);
+          setRefState('notfound');
+        }
+      } catch {
+        // Couldn't check right now: keep the code, the payment step still credits it.
+        if (!cancelled) {
+          setRefName(null);
+          setRefState('idle');
+          setStoredRef(code);
+        }
+      }
+    }, 400);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [refCode]);
 
   const startCheckout = async (plan: Plan) => {
     if (loadingPlan) return;
+    if (refState === 'notfound') {
+      setCheckoutError("We couldn't find that referral code. Check it, or clear the box to sign up without one.");
+      return;
+    }
     setLoadingPlan(plan);
     setCheckoutError(null);
     try {
-      const ref = getStoredRef();
+      const typed = refCode.trim();
+      const ref = /^[A-Za-z0-9_-]{2,64}$/.test(typed) ? typed : null;
       const res = await fetch(PARTNER_CHECKOUT_URL, {
         method: 'POST',
         headers: {
@@ -198,7 +285,8 @@ export function PartnerRestaurants() {
 
       {checkoutStatus === 'success' && (
         <div className="checkout-note ok" role="status">
-          ✓ Payment received — welcome to CBL! Your restaurant partner subscription is confirmed. We'll reach out to finish setting up your listing.
+          ✓ Payment received — welcome to CBL! Your restaurant partner subscription is confirmed.
+          {refState === 'found' && refName ? ` Referred by ${refName.replace(/\.$/, '')}.` : ''} We'll reach out to finish setting up{'\u00a0'}your{'\u00a0'}listing.
         </div>
       )}
       {checkoutStatus === 'cancelled' && (
@@ -260,6 +348,24 @@ export function PartnerRestaurants() {
             posts, and fundraising solutions — no commission taken, just a flat annual rate. Pick the
             package that fits your business.
           </p>
+          <div className="ref-box">
+            <label htmlFor="cbl-ref-code">Referral code (optional)</label>
+            <input
+              id="cbl-ref-code"
+              value={refCode}
+              onChange={(e) => setRefCode(e.target.value.replace(/\s+/g, ''))}
+              placeholder="e.g. b2672a"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={64}
+            />
+            <div className={`ref-status${refState === 'found' ? ' ok' : refState === 'notfound' ? ' bad' : ''}`} aria-live="polite">
+              {refState === 'found' && `✓ Referred by ${refName || 'a CBL member'}`}
+              {refState === 'checking' && 'Checking code…'}
+              {refState === 'notfound' && "We couldn't find that code. Check the flyer, or leave it blank."}
+            </div>
+          </div>
           <div className="pricing-grid">
             <div className="pricing-card">
               <div className="pricing-tier-label">Bronze Tier</div>

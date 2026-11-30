@@ -29,6 +29,9 @@ export const DIRECTORY_APP_URL = 'https://directory.citybucketlist.com/';
 // to url. Test mode until app_settings.stripe_live_payments_enabled = "true".
 export const PARTNER_CHECKOUT_URL =
   'https://jgbaqzgkdqqvxmqytgsx.supabase.co/functions/v1/create-partner-checkout';
+// Referral code lookup ("Referred by Brian U.") and the one-time "link opened" push.
+export const PARTNER_REFERRAL_URL =
+  'https://jgbaqzgkdqqvxmqytgsx.supabase.co/functions/v1/partner-referral';
 
 // Member payout onboarding (Stripe Connect Express) — how a member turns on
 // cash payouts for referral commissions. Call with the member's access token
