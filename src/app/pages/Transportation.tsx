@@ -66,7 +66,7 @@ const PROVIDERS: Provider[] = [
     key: 'uber',
     name: 'Uber X',
     logo: 'U',
-    blurb: 'When no independent driver is free, the app hands you to Uber with your pickup and drop-off already carried over. We earn nothing on it.',
+    blurb: 'When no independent driver is free, the app hands you to Uber with your pickup and drop-off already carried over. You pay Uber directly, and we earn nothing on it.',
     eta: 'In app',
     price: 'Uber\u2019s',
     badges: [{ k: 'av', t: 'Live in the app' }],
@@ -153,7 +153,7 @@ const AUDIENCES: Audience[] = [
 const FAQS = [
   {
     q: 'Is CityBucketList a rideshare company?',
-    a: 'No. CityBucketList is a Private Membership Platform (Software as a Service) that connects subscribed members who schedule rides directly with Independent Contractors they already know. When no independent driver is free, we hand you off to Uber or Lyft with your pickup and dropoff carried over. We earn nothing on those — they exist so you still get where you are going.',
+    a: 'No. CityBucketList is a Private Membership Platform (Software as a Service) that connects subscribed members who schedule rides directly with Independent Contractors they already know. When no independent driver is free, we hand you off to Uber or Lyft with your pickup and dropoff carried over. You pay Uber or Lyft directly and we earn nothing on those — they exist so you still get where you are going.',
   },
   // "Why offer Uber, Lyft and autonomous options?" was removed Oct 26 2026: it said CBL
   // earns an affiliate fee on every third-party ride, which is not true (no affiliate is
