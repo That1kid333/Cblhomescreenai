@@ -376,7 +376,7 @@ export function PartnerRestaurants() {
                 <li>Coupon Opportunities</li>
                 <li>Social Media Posts</li>
                 <li>Fundraising Solutions</li>
-                <li>Door Sticker 12&quot; x 12&quot; (1)</li>
+                <li>Door Sticker 3&quot; x 3&quot; (1)</li>
               </ul>
               <button className="pricing-cta" onClick={() => startCheckout('bronze')} disabled={!!loadingPlan}>
                 {loadingPlan === 'bronze' ? 'Loading…' : 'Sign Up →'}
@@ -393,7 +393,7 @@ export function PartnerRestaurants() {
                 <li>Coupon Opportunities</li>
                 <li>Social Media Posts</li>
                 <li>Fundraising Solutions</li>
-                <li>Door Sticker 12&quot; x 12&quot; (1) &amp; Table Stickers 6&quot; x 6&quot; (4)</li>
+                <li>Door Sticker 3&quot; x 3&quot; (1) &amp; Table Stickers 4&quot; x 4&quot; (4)</li>
               </ul>
               <button className="pricing-cta" onClick={() => startCheckout('silver')} disabled={!!loadingPlan}>
                 {loadingPlan === 'silver' ? 'Loading…' : 'Sign Up →'}
@@ -411,7 +411,7 @@ export function PartnerRestaurants() {
                 <li>Coupon Opportunities</li>
                 <li>Social Media Posts</li>
                 <li>Fundraising Solutions</li>
-                <li>Door Sticker 12&quot; x 12&quot; (1) &amp; Table Stickers (8)</li>
+                <li>Door Sticker 3&quot; x 3&quot; (1) &amp; Table Stickers 4&quot; x 4&quot; (8)</li>
                 {/* Delivery opens city by city once an area has about 10 restaurants and
                     15 drivers (Justin's recap, Nov 29 2026), so it isn't promised as live. */}
                 <li><strong>Bring your own delivery drivers</strong> (optional) — staff or friends with a car sign up with your code, and you earn $5 for each one who becomes a paying member</li>
