@@ -1013,7 +1013,7 @@ const CUISINE_ICON_FILE: Record<string, string> = {
   SEAFOOD: 'seafood.svg',
   BURGERS: 'burgers.svg',
   ITALIAN: 'italian.svg',
-  COFFEE: 'coffee-toast.svg',
+  COFFEE: 'coffee-cup.svg',
   SANDWICHES: 'sandwiches.svg',
   KOREAN: 'korean.svg',
   JAPANESE: 'japanese.svg',
@@ -1042,13 +1042,25 @@ const FULL_CUISINES = [
 // all dessert on those tabs). Vegan/Gluten-Free are appended to every meal.
 const BREAKFAST_CUISINES = ['COFFEE', 'BAKERY', 'AMERICAN', 'VEGETARIAN'];
 const DESSERT_CUISINES = ['BAKERY', 'COFFEE'];
+// Coffee is its own tab (Keith, Dec 5 2026), so it doesn't repeat itself as a chip.
+const COFFEE_CUISINES = ['BAKERY'];
 function cuisineListForMeal(m: string): string[] {
-  const base = m === 'BREAKFAST' ? BREAKFAST_CUISINES : m === 'DESSERT' ? DESSERT_CUISINES : FULL_CUISINES;
+  const base =
+    m === 'BREAKFAST' ? BREAKFAST_CUISINES
+    : m === 'DESSERT' ? DESSERT_CUISINES
+    : m === 'COFFEE' ? COFFEE_CUISINES
+    : FULL_CUISINES;
   return [...base, ...DIETARY];
+}
+
+// The Coffee tab isn't a meal: a curated spot belongs to it when it's tagged COFFEE.
+function servesMeal(r: { meal: string[]; cuisine: string[] }, m: string): boolean {
+  return m === 'COFFEE' ? r.cuisine.includes('COFFEE') : r.meal.includes(m);
 }
 
 const MEAL_ICON_FILE: Record<string, string> = {
   BREAKFAST: 'coffee-toast.svg',
+  COFFEE: 'coffee-cup.svg',
   LUNCH: 'burger-double.svg',
   DINNER: 'japanese.svg',
   DESSERT: 'cake-final.svg',
@@ -1089,7 +1101,7 @@ function CardCornerGlyph({ cuisine }: { cuisine: string[] }) {
     ['VEGETARIAN', 'vegetarian.svg'],
     ['SEAFOOD', 'seafood.svg'],
     ['AMERICAN', 'american.svg'],
-    ['COFFEE', 'coffee-toast.svg'],
+    ['COFFEE', 'coffee-cup.svg'],
   ];
   const tags = (cuisine || []).map((c) => c.toUpperCase());
   let file: string | null = null;
@@ -1424,8 +1436,8 @@ const DESKTOP_CSS = `
 }
 `;
 
-const DESKTOP_MEALS = ['ALL', 'BREAKFAST', 'LUNCH', 'DINNER', 'DESSERT'];
-const MOBILE_MEALS = ['BREAKFAST', 'LUNCH', 'DINNER', 'DESSERT'];
+const DESKTOP_MEALS = ['ALL', 'BREAKFAST', 'COFFEE', 'LUNCH', 'DINNER', 'DESSERT'];
+const MOBILE_MEALS = ['BREAKFAST', 'COFFEE', 'LUNCH', 'DINNER', 'DESSERT'];
 
 const titleCase = (s: string) =>
   s.split('-').map((w) => w.charAt(0) + w.slice(1).toLowerCase()).join('-');
@@ -1435,6 +1447,13 @@ const titleCase = (s: string) =>
 // every populated cuisine.)
 function cuisinesForMeal(m: string): Set<string> {
   return new Set(cuisineListForMeal(m));
+}
+
+// Italic tail after a heading: "for lunch", "for any time"; the Coffee tab reads
+// "Coffee shops and cafes" with nothing picked and "Bakery with coffee" once narrowed.
+function mealPhrase(m: string, nothingPicked: boolean): string {
+  if (m === 'COFFEE') return nothingPicked ? 'and cafes' : 'with coffee';
+  return 'for ' + (m === 'ALL' ? 'any time' : m.toLowerCase());
 }
 
 // External actions for the cards. "More Info" and "View on Map" work for every
@@ -1602,9 +1621,18 @@ const LIVE_FALLBACK_IMG: Record<string, string> = {
 };
 
 function liveKeyword(meal: string, cuisine: string | null): string {
-  if (cuisine && cuisine !== 'ALL') return LIVE_KEYWORD[cuisine] || cuisine.toLowerCase();
+  const picked = cuisine && cuisine !== 'ALL' ? cuisine : null;
+  // Coffee tab: coffee shops, optionally narrowed ("coffee bakery pastries", "coffee vegan").
+  if (meal === 'COFFEE') return picked && picked !== 'COFFEE' ? `coffee ${LIVE_KEYWORD[picked] || picked.toLowerCase()}` : 'coffee';
+  if (picked) return LIVE_KEYWORD[picked] || picked.toLowerCase();
   if (meal && meal !== 'ALL' && LIVE_MEAL_KEYWORD[meal]) return LIVE_MEAL_KEYWORD[meal];
   return 'restaurants';
+}
+
+// Google files most coffee shops as `cafe`, not `restaurant`, so a restaurant search
+// for "coffee" misses them (Dec 5 2026, Keith in Cincinnati found no coffee shops).
+function liveType(meal: string, cuisine: string | null): string {
+  return meal === 'COFFEE' || cuisine === 'COFFEE' ? 'cafe' : 'restaurant';
 }
 
 const liveCache = new Map<string, Restaurant[]>();
@@ -1612,20 +1640,21 @@ const liveCache = new Map<string, Restaurant[]>();
 function useLivePlaces(coords: Coords | null, enabled: boolean, meal: string, cuisine: string | null): Restaurant[] | null {
   const [live, setLive] = useState<Restaurant[] | null>(null);
   const kw = liveKeyword(meal, cuisine);
-  const tag = cuisine && cuisine !== 'ALL' ? cuisine : 'AMERICAN';
+  const type = liveType(meal, cuisine);
+  const tag = cuisine && cuisine !== 'ALL' ? cuisine : meal === 'COFFEE' ? 'COFFEE' : 'AMERICAN';
   useEffect(() => {
     if (!enabled || !coords) {
       setLive(null);
       return;
     }
-    const cacheKey = `${kw}@${coords.lat.toFixed(2)},${coords.lng.toFixed(2)}`;
+    const cacheKey = `${type}:${kw}@${coords.lat.toFixed(2)},${coords.lng.toFixed(2)}`;
     const cached = liveCache.get(cacheKey);
     if (cached) {
       setLive(cached);
       return;
     }
     let cancelled = false;
-    fetch(`/api/places?lat=${coords.lat}&lng=${coords.lng}&keyword=${encodeURIComponent(kw)}`)
+    fetch(`/api/places?lat=${coords.lat}&lng=${coords.lng}&keyword=${encodeURIComponent(kw)}&type=${type}`)
       .then((r) => r.json())
       .then((d) => {
         if (cancelled) return;
@@ -1660,7 +1689,7 @@ function useLivePlaces(coords: Coords | null, enabled: boolean, meal: string, cu
     return () => {
       cancelled = true;
     };
-  }, [enabled, coords?.lat, coords?.lng, kw, tag]);
+  }, [enabled, coords?.lat, coords?.lng, kw, type, tag]);
   return live;
 }
 
@@ -1687,7 +1716,7 @@ function DesktopEats({
   // everywhere else runs on the live Google results only.
   const filtered = inPittsburgh
     ? RESTAURANTS.filter(
-        (r) => (meal === 'ALL' || r.meal.includes(meal)) && (cuisine === 'ALL' || r.cuisine.includes(cuisine)),
+        (r) => (meal === 'ALL' || servesMeal(r, meal)) && (cuisine === 'ALL' || r.cuisine.includes(cuisine)),
       )
     : [];
   const featured = inPittsburgh ? filtered.find((r) => r.sponsored) || RESTAURANTS.find((r) => r.sponsored) : undefined;
@@ -1806,8 +1835,8 @@ function DesktopEats({
       <section className="results">
         <div className="results-head">
           <h2>
-            {cuisine === 'ALL' ? 'All restaurants' : titleCase(cuisine)}
-            <span className="it">for {meal === 'ALL' ? 'any time' : meal.toLowerCase()}</span>
+            {cuisine === 'ALL' ? (meal === 'COFFEE' ? 'Coffee shops' : 'All restaurants') : titleCase(cuisine)}
+            <span className="it">{mealPhrase(meal, cuisine === 'ALL')}</span>
           </h2>
           <div className="count">
             <b>{(featuredShown ? 1 : 0) + partners.length + rest.length}</b> places · {city.toUpperCase()}
@@ -2011,8 +2040,10 @@ function MealTab({
         style={{
           fontFamily: BODY,
           fontWeight: 700,
-          fontSize: 12,
-          letterSpacing: '.12em',
+          // 11px / .06em since Coffee made it five tabs (Dec 5 2026): BREAKFAST still fits a 375px phone.
+          fontSize: 11,
+          letterSpacing: '.06em',
+          whiteSpace: 'nowrap',
           textTransform: 'uppercase',
           color: active ? '#fff' : '#B8B8B8',
         }}
@@ -2342,7 +2373,7 @@ function MobileFlow({
     live ??
       (inPittsburgh
         ? RESTAURANTS.filter(
-            (r) => !r.sponsored && r.meal.includes(activeMeal) && (!cuisine || r.cuisine.includes(cuisine)),
+            (r) => !r.sponsored && servesMeal(r, activeMeal) && (!cuisine || r.cuisine.includes(cuisine)),
           )
         : []),
     coords,
@@ -2406,7 +2437,7 @@ function MobileFlow({
                 color: '#fff',
               }}
             >
-              Pick a cuisine
+              {activeMeal === 'COFFEE' ? 'Add a filter' : 'Pick a cuisine'}
               <span
                 style={{
                   fontFamily: ITALIC,
@@ -2417,7 +2448,7 @@ function MobileFlow({
                   textTransform: 'none',
                 }}
               >
-                for {activeMeal.toLowerCase()}
+                {activeMeal === 'COFFEE' ? 'bakery and more' : mealPhrase(activeMeal, false)}
               </span>
             </span>
             <span style={{ color: GOLD, fontSize: 18, transform: sheetOpen ? 'rotate(180deg)' : 'none' }}>
@@ -2471,7 +2502,7 @@ function MobileFlow({
                   fontSize: 18,
                 }}
               >
-                for {activeMeal.toLowerCase()}
+                {mealPhrase(activeMeal, false)}
               </span>
             </div>
           </div>
