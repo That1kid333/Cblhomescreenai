@@ -1607,60 +1607,84 @@ function liveKeyword(meal: string, cuisine: string | null): string {
   return 'restaurants';
 }
 
+// Google files most coffee shops as `cafe`, not `restaurant`, so a restaurant search
+// for "coffee" misses them (Dec 5 2026: Keith, in Cincinnati, found no coffee shops).
+function liveType(cuisine: string | null): string {
+  return cuisine === 'COFFEE' ? 'cafe' : 'restaurant';
+}
+
+// Breakfast with no cuisine picked also lists coffee shops (Keith, Dec 5 2026: coffee
+// belongs under Breakfast, whose icon is already a coffee mug). Picking a cuisine chip
+// narrows to that one search, so the Coffee chip still shows coffee shops alone.
+type LiveSearch = { kw: string; type: string; tag: string };
+function liveSearches(meal: string, cuisine: string | null): LiveSearch[] {
+  const picked = cuisine && cuisine !== 'ALL' ? cuisine : null;
+  const main = { kw: liveKeyword(meal, cuisine), type: liveType(picked), tag: picked ?? 'AMERICAN' };
+  if (meal === 'BREAKFAST' && !picked) return [main, { kw: 'coffee', type: 'cafe', tag: 'COFFEE' }];
+  return [main];
+}
+
 const liveCache = new Map<string, Restaurant[]>();
 
 function useLivePlaces(coords: Coords | null, enabled: boolean, meal: string, cuisine: string | null): Restaurant[] | null {
   const [live, setLive] = useState<Restaurant[] | null>(null);
-  const kw = liveKeyword(meal, cuisine);
-  const tag = cuisine && cuisine !== 'ALL' ? cuisine : 'AMERICAN';
+  const searches = liveSearches(meal, cuisine);
+  const searchKey = searches.map((q) => `${q.type}:${q.kw}`).join('|');
   useEffect(() => {
     if (!enabled || !coords) {
       setLive(null);
       return;
     }
-    const cacheKey = `${kw}@${coords.lat.toFixed(2)},${coords.lng.toFixed(2)}`;
+    const cacheKey = `${searchKey}@${coords.lat.toFixed(2)},${coords.lng.toFixed(2)}`;
     const cached = liveCache.get(cacheKey);
     if (cached) {
       setLive(cached);
       return;
     }
     let cancelled = false;
-    fetch(`/api/places?lat=${coords.lat}&lng=${coords.lng}&keyword=${encodeURIComponent(kw)}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (cancelled) return;
-        if (!d.configured || !d.results?.length) {
-          setLive(null);
-          return;
-        }
-        const mapped: Restaurant[] = d.results
-          .filter((p: { coord?: [number, number] }) => p.coord && p.coord[0] != null)
-          .map((p: { id: string; name: string; rating: number | null; reviews: number; price: string; open: boolean | null; address: string; coord: [number, number]; photo: string | null }) => ({
-            id: 'g-' + p.id,
-            name: p.name,
-            rating: p.rating ?? 4.5,
-            reviews: p.reviews ?? 0,
-            price: p.price || '$$',
-            open: p.open ?? true,
-            address: p.address,
-            meal: ['BREAKFAST', 'LUNCH', 'DINNER', 'DESSERT'],
-            cuisine: [tag],
-            description: p.reviews
-              ? `${p.reviews.toLocaleString()} local reviews · rated ${p.rating ?? '—'}★ nearby.`
-              : 'Popular local spot near you.',
-            image: p.photo || IMG + (LIVE_FALLBACK_IMG[tag] || 'sq-plate.jpg'),
-            coord: p.coord,
-          }));
-        liveCache.set(cacheKey, mapped);
-        setLive(mapped);
-      })
-      .catch(() => {
-        if (!cancelled) setLive(null);
-      });
+    const one = (q: LiveSearch): Promise<Restaurant[]> =>
+      fetch(`/api/places?lat=${coords.lat}&lng=${coords.lng}&keyword=${encodeURIComponent(q.kw)}&type=${q.type}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (!d.configured || !d.results?.length) return [];
+          return d.results
+            .filter((p: { coord?: [number, number] }) => p.coord && p.coord[0] != null)
+            .map((p: { id: string; name: string; rating: number | null; reviews: number; price: string; open: boolean | null; address: string; coord: [number, number]; photo: string | null }) => ({
+              id: 'g-' + p.id,
+              name: p.name,
+              rating: p.rating ?? 4.5,
+              reviews: p.reviews ?? 0,
+              price: p.price || '$$',
+              open: p.open ?? true,
+              address: p.address,
+              meal: ['BREAKFAST', 'LUNCH', 'DINNER', 'DESSERT'],
+              cuisine: [q.tag],
+              description: p.reviews
+                ? `${p.reviews.toLocaleString()} local reviews · rated ${p.rating ?? '—'}★ nearby.`
+                : 'Popular local spot near you.',
+              image: p.photo || IMG + (LIVE_FALLBACK_IMG[q.tag] || 'sq-plate.jpg'),
+              coord: p.coord,
+            }));
+        })
+        .catch(() => []);
+    Promise.all(searches.map(one)).then((lists) => {
+      if (cancelled) return;
+      // One card per place: a spot found by both searches keeps its first listing.
+      const seen = new Set<string>();
+      const mapped = lists.flat().filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)));
+      if (!mapped.length) {
+        setLive(null);
+        return;
+      }
+      liveCache.set(cacheKey, mapped);
+      setLive(mapped);
+    });
     return () => {
       cancelled = true;
     };
-  }, [enabled, coords?.lat, coords?.lng, kw, tag]);
+    // searchKey stands for `searches`, which is rebuilt every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, coords?.lat, coords?.lng, searchKey]);
   return live;
 }
 
