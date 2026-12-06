@@ -339,6 +339,8 @@ type Restaurant = {
   partner?: boolean;
   /** Paid plan (gold/silver/bronze). Set = paid placement, labelled Sponsored. */
   partnerTier?: string | null;
+  /** Live result from Breakfast's coffee search: shown in its own Coffee shops section. */
+  section?: 'coffee';
 };
 
 const RESTAURANTS: Restaurant[] = [
@@ -1613,15 +1615,21 @@ function liveType(cuisine: string | null): string {
   return cuisine === 'COFFEE' ? 'cafe' : 'restaurant';
 }
 
-// Breakfast with no cuisine picked also lists coffee shops (Keith, Dec 5 2026: coffee
-// belongs under Breakfast, whose icon is already a coffee mug). Picking a cuisine chip
-// narrows to that one search, so the Coffee chip still shows coffee shops alone.
-type LiveSearch = { kw: string; type: string; tag: string };
+// Breakfast with no cuisine picked also finds coffee shops (Keith, Dec 5 2026: coffee
+// belongs under Breakfast, whose icon is already a coffee mug). They show in their own
+// "Coffee shops" section below the breakfast spots, so they don't take over the list
+// (Keith, Dec 5 evening). Picking the Coffee chip shows coffee shops alone.
+type LiveSearch = { kw: string; type: string; tag: string; section?: 'coffee' };
 function liveSearches(meal: string, cuisine: string | null): LiveSearch[] {
   const picked = cuisine && cuisine !== 'ALL' ? cuisine : null;
   const main = { kw: liveKeyword(meal, cuisine), type: liveType(picked), tag: picked ?? 'AMERICAN' };
-  if (meal === 'BREAKFAST' && !picked) return [main, { kw: 'coffee', type: 'cafe', tag: 'COFFEE' }];
+  if (meal === 'BREAKFAST' && !picked) return [main, { kw: 'coffee', type: 'cafe', tag: 'COFFEE', section: 'coffee' }];
   return [main];
+}
+
+/** Breakfast spots first, Breakfast's coffee search in a section of its own. */
+function splitCoffee<T extends { section?: 'coffee' }>(list: T[]): [T[], T[]] {
+  return [list.filter((r) => r.section !== 'coffee'), list.filter((r) => r.section === 'coffee')];
 }
 
 const liveCache = new Map<string, Restaurant[]>();
@@ -1664,6 +1672,7 @@ function useLivePlaces(coords: Coords | null, enabled: boolean, meal: string, cu
                 : 'Popular local spot near you.',
               image: p.photo || IMG + (LIVE_FALLBACK_IMG[q.tag] || 'sq-plate.jpg'),
               coord: p.coord,
+              section: q.section,
             }));
         })
         .catch(() => []);
@@ -1723,6 +1732,7 @@ function DesktopEats({
   // spotlight already covers its own partner, so it isn't repeated.
   const partners = featuredShown && featured ? withoutPartners(partnerSpots, [featured]) : partnerSpots;
   const rest = withoutPartners(restAll, partners);
+  const [restMain, restCoffee] = splitCoffee(rest);
 
   return (
     <div className="cbl-eats-desktop">
@@ -1844,9 +1854,9 @@ function DesktopEats({
           {partners.map((r) => (
             <RestaurantCard key={r.id} r={r} />
           ))}
-          {rest.length > 0 ? (
-            rest.map((r) => <RestaurantCard key={r.id} r={r} />)
-          ) : !featuredShown && partners.length === 0 ? (
+          {restMain.length > 0 ? (
+            restMain.map((r) => <RestaurantCard key={r.id} r={r} />)
+          ) : !featuredShown && partners.length === 0 && restCoffee.length === 0 ? (
             <div className="empty">
               <h4>
                 Finding {cuisine === 'ALL' ? '' : cuisine.toLowerCase() + ' '}spots{' '}
@@ -1856,6 +1866,22 @@ function DesktopEats({
             </div>
           ) : null}
         </div>
+
+        {restCoffee.length > 0 && (
+          <>
+            <div className="results-head" style={{ marginTop: 48 }}>
+              <h2>
+                Coffee shops
+                <span className="it">nearby</span>
+              </h2>
+            </div>
+            <div className="grid">
+              {restCoffee.map((r) => (
+                <RestaurantCard key={r.id} r={r} />
+              ))}
+            </div>
+          </>
+        )}
       </section>
         </>
       )}
@@ -2372,6 +2398,7 @@ function MobileFlow({
     coords,
   );
   const matches = withoutPartners(matchesAll, partners);
+  const [matchesMain, matchesCoffee] = splitCoffee(matches);
 
   return (
     <div className="cbl-eats-mobile" style={{ background: '#000' }}>
@@ -2569,7 +2596,7 @@ function MobileFlow({
             ))}
           </div>
         )}
-        {matches.length > 0 ? (
+        {matchesMain.length > 0 ? (
           <div
             style={{
               display: 'grid',
@@ -2578,11 +2605,11 @@ function MobileFlow({
               padding: '18px 18px 0',
             }}
           >
-            {matches.map((r) => (
+            {matchesMain.map((r) => (
               <GridCard key={r.id} r={r} />
             ))}
           </div>
-        ) : (
+        ) : matchesCoffee.length > 0 ? null : (
           <div
             style={{
               padding: '30px 24px',
@@ -2614,6 +2641,47 @@ function MobileFlow({
               'Try another meal time.'
             )}
           </div>
+        )}
+        {matchesCoffee.length > 0 && (
+          <>
+            <div
+              style={{
+                padding: '30px 18px 0',
+                fontFamily: DISPLAY,
+                fontWeight: 900,
+                fontSize: 24,
+                textTransform: 'uppercase',
+                letterSpacing: '.01em',
+                color: '#fff',
+              }}
+            >
+              Coffee shops{' '}
+              <span
+                style={{
+                  fontFamily: ITALIC,
+                  fontStyle: 'italic',
+                  fontWeight: 600,
+                  color: GOLD,
+                  textTransform: 'none',
+                  fontSize: 20,
+                }}
+              >
+                nearby
+              </span>
+            </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr',
+                gap: 12,
+                padding: '14px 18px 0',
+              }}
+            >
+              {matchesCoffee.map((r) => (
+                <GridCard key={r.id} r={r} />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>
