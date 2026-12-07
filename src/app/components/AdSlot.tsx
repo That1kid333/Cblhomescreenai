@@ -32,6 +32,9 @@ export function AdSlot({ slot, className, label = true }: Props) {
     const ins = ref.current;
     // An <ins> can only be filled once; skip if Google already took this one.
     if (!ins || ins.getAttribute('data-adsbygoogle-status')) return;
+    // A slot hidden by CSS (the sidebar on phones) has no width; asking Google
+    // to fill it only wastes a request and logs an error.
+    if (ins.offsetWidth === 0) return;
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
