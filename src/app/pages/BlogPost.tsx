@@ -6,6 +6,7 @@ import { LikeButton } from '../components/LikeButton';
 import { ShareBar } from '../components/ShareBar';
 import { ReadingProgress } from '../components/ReadingProgress';
 import { EmailCapture } from '../components/EmailCapture';
+import { AdSlot, AD_SLOTS } from '../components/AdSlot';
 
 /** Rough read time from the markdown body (~200 wpm, floor of 1 min). */
 function readMinutes(md?: string | null): number {
@@ -60,7 +61,17 @@ const CSS = `
 .cbl-post *,.cbl-post *::before,.cbl-post *::after { box-sizing:border-box; }
 .cbl-post a { color:${GOLD}; }
 .cbl-post .col { padding:0 22px; }
-.cbl-post .col-inner { max-width:1080px; margin:0 auto; }
+.cbl-post .col-inner { max-width:1080px; margin:0 auto; position:relative; }
+/* Ads (blog posts only). In-post slots sit in the 720px reading column on every
+   screen size. The sidebar slot rides in the empty right gutter on wide screens
+   and sticks while the reader scrolls; it is hidden below 1100px. */
+.cbl-post .cbl-ad { max-width:720px; margin:34px 0; min-height:100px; }
+.cbl-post .cbl-ad-label { font-family:${MONO}; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#6a6a6a; margin-bottom:6px; }
+.cbl-post .ad-rail { display:none; }
+@media (min-width:1100px){
+  .cbl-post .ad-rail { display:block; position:absolute; top:0; right:0; bottom:0; width:300px; }
+  .cbl-post .ad-rail .cbl-ad { position:sticky; top:96px; margin:24px 0 0; min-height:250px; }
+}
 .cbl-post .col-inner > .body, .cbl-post .col-inner > .gallery, .cbl-post .col-inner > .likebar, .cbl-post .col-inner > .foot { max-width:720px; }
 
 .cbl-post .back { display:inline-block; margin:26px 0 4px; font-family:${MONO}; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8a8a8a; }
@@ -278,7 +289,12 @@ export function BlogPost() {
 
       <div className="col">
         <div className="col-inner">
+        <aside className="ad-rail" aria-label="Advertisement">
+          <AdSlot key={`rail-${post.slug}`} slot={AD_SLOTS.sidebar} />
+        </aside>
         <div className="body">{bodyParts[0] && <Markdown source={bodyParts[0]} />}</div>
+
+        <AdSlot key={`in1-${post.slug}`} slot={AD_SLOTS.inPost} />
 
         {bodyParts[1] && (
           <>
@@ -301,6 +317,8 @@ export function BlogPost() {
             {post.riders_take_name && <div className="dtake-by">— {post.riders_take_name}</div>}
           </div>
         )}
+
+        {bodyParts[1] && <AdSlot key={`in2-${post.slug}`} slot={AD_SLOTS.inPost} />}
 
         {gallery.length > 0 && (
           <div className="gallery">
