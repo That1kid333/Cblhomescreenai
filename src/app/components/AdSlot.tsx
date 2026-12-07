@@ -22,10 +22,11 @@ export const AD_SLOTS = {
   sidebar: '4407951500', // "CBL Blog sidebar", responsive display
 } as const;
 
-// No ?client= on the script: with it, Google also turns on Auto ads, which add
-// a floating bar at the bottom of the screen on top of our content. Without it,
-// Google only fills our own slots (each <ins> carries data-ad-client).
-const SCRIPT_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+// Google's standard code. Note: Auto ads (extra ads Google places by itself,
+// like the bottom anchor bar) follow the AdSense account setting, not this
+// code; checked live Dec 7 they still appeared on /blog without ?client=. To
+// keep only our own slots, turn Auto ads off for this site in AdSense.
+const SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${AD_CLIENT}`;
 
 /** The only paths allowed to show ads: the blog list and blog stories. */
 export function isAdRoute(pathname: string): boolean {
