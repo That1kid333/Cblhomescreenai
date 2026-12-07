@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ShareBar } from '../components/ShareBar';
+import { AdSlot, AD_SLOTS } from '../components/AdSlot';
 import { getPublishedPosts, getLikeCounts, subscribeEmail, submitStory, type BlogCard, type StorySubmission , plainTitle } from '../lib/blog';
 import { useAuth } from '../lib/auth';
 import keithPhoto from '../../assets/cbl-keith.png';
@@ -238,6 +239,10 @@ const BLOG_CSS = `
 
 /* Blog cards grid */
 .cbl-blog .posts-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+/* One ad under the story cards, in its own reserved box: never inside or on
+   top of a card, a button or the filters. */
+.cbl-blog .cbl-ad { margin:40px auto 0; max-width:970px; min-height:100px; clear:both; }
+.cbl-blog .cbl-ad-label { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#6a6a6a; margin-bottom:6px; }
 .cbl-blog .post { background:#141414; border:1px solid rgba(255,255,255,.08); border-radius:18px 0 18px 0; overflow:hidden; display:flex; flex-direction:column; transition:transform .35s,border-color .35s; animation:cbl-reveal .6s cubic-bezier(.2,.8,.2,1) both; }
 .cbl-blog .post:hover { transform:translateY(-4px); border-color:rgba(201,151,66,.45); }
 .cbl-blog .post .img { aspect-ratio:5/3.4; background-size:cover; background-position:center; position:relative; }
@@ -1057,6 +1062,7 @@ export function Blog() {
                   <PostCard key={p.slug} p={p} />
                 ))}
               </div>
+              <AdSlot key="list" slot={AD_SLOTS.inPost} />
             </>
           )}
         </div>

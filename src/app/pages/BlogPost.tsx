@@ -62,7 +62,7 @@ const CSS = `
 .cbl-post a { color:${GOLD}; }
 .cbl-post .col { padding:0 22px; }
 .cbl-post .col-inner { max-width:1080px; margin:0 auto; position:relative; }
-/* Ads (blog posts only). In-post slots sit in the 720px reading column on every
+/* Ads (blog pages only). In-post slots sit in the 720px reading column on every
    screen size. The sidebar slot rides in the empty right gutter on wide screens
    and sticks while the reader scrolls; it is hidden below 1100px. */
 .cbl-post .cbl-ad { max-width:720px; margin:34px 0; min-height:100px; }
@@ -72,7 +72,10 @@ const CSS = `
   .cbl-post .ad-rail { display:block; position:absolute; top:0; right:0; bottom:0; width:300px; }
   .cbl-post .ad-rail .cbl-ad { position:sticky; top:96px; margin:24px 0 0; min-height:250px; }
 }
-.cbl-post .col-inner > .body, .cbl-post .col-inner > .gallery, .cbl-post .col-inner > .likebar, .cbl-post .col-inner > .foot { max-width:720px; }
+/* The sidebar rail only spans .post-main (the story itself), so the sticky ad
+   stops before "Keep exploring" and never lands on top of those cards. */
+.cbl-post .post-main { position:relative; }
+.cbl-post .post-main > .body, .cbl-post .post-main > .gallery, .cbl-post .post-main > .likebar, .cbl-post .col-inner > .foot { max-width:720px; }
 
 .cbl-post .back { display:inline-block; margin:26px 0 4px; font-family:${MONO}; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#8a8a8a; }
 .cbl-post .back:hover { color:${GOLD}; }
@@ -289,6 +292,7 @@ export function BlogPost() {
 
       <div className="col">
         <div className="col-inner">
+        <div className="post-main">
         <aside className="ad-rail" aria-label="Advertisement">
           <AdSlot key={`rail-${post.slug}`} slot={AD_SLOTS.sidebar} />
         </aside>
@@ -371,6 +375,8 @@ export function BlogPost() {
             </div>
           </div>
         )}
+
+        </div>
 
         {related.length > 0 && (
           <div className="related">
