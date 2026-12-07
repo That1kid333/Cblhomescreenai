@@ -241,7 +241,9 @@ const BLOG_CSS = `
 .cbl-blog .posts-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
 /* One ad under the story cards, in its own reserved box: never inside or on
    top of a card, a button or the filters. */
-.cbl-blog .cbl-ad { margin:40px auto 0; max-width:970px; min-height:100px; clear:both; }
+.cbl-blog .cbl-ad { margin:40px auto 0; max-width:970px; clear:both; }
+.cbl-blog .cbl-ad-box { position:relative; width:100%; overflow:hidden; --ad-h:250px; }
+.cbl-blog .cbl-ad-box::before { content:''; display:block; height:var(--ad-h); }
 .cbl-blog .cbl-ad-label { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#6a6a6a; margin-bottom:6px; }
 .cbl-blog .post { background:#141414; border:1px solid rgba(255,255,255,.08); border-radius:18px 0 18px 0; overflow:hidden; display:flex; flex-direction:column; transition:transform .35s,border-color .35s; animation:cbl-reveal .6s cubic-bezier(.2,.8,.2,1) both; }
 .cbl-blog .post:hover { transform:translateY(-4px); border-color:rgba(201,151,66,.45); }

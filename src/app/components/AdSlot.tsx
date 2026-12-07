@@ -66,6 +66,13 @@ export function AdsRouteGuard() {
 }
 
 type Props = { slot: string; className?: string; label?: boolean };
+// Every slot is a fixed-size box set by the page's CSS (.cbl-ad-box --ad-h),
+// so its space is held whether the ad is loading, filled or empty. The height
+// comes from a ::before spacer and the ad sits absolutely inside it, because
+// Google's script rewrites height styles on an ad's parents.
+// We leave out data-ad-format="auto" and full-width-responsive on purpose: with
+// those, Google resizes the ad after it loads, which made ads pop in, grow and
+// shift the page while people scrolled.
 
 export function AdSlot({ slot, className, label = true }: Props) {
   const ref = useRef<HTMLModElement>(null);
@@ -91,15 +98,15 @@ export function AdSlot({ slot, className, label = true }: Props) {
   return (
     <div className={`cbl-ad ${className ?? ''}`}>
       {label && <div className="cbl-ad-label">Advertisement</div>}
-      <ins
-        ref={ref}
-        className="adsbygoogle"
-        style={{ display: 'block' }}
-        data-ad-client={AD_CLIENT}
-        data-ad-slot={slot}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
+      <div className="cbl-ad-box">
+        <ins
+          ref={ref}
+          className="adsbygoogle"
+          style={{ display: 'block', position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+          data-ad-client={AD_CLIENT}
+          data-ad-slot={slot}
+        />
+      </div>
     </div>
   );
 }
