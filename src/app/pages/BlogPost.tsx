@@ -68,14 +68,15 @@ const CSS = `
    the top of the empty right gutter on wide screens (it does not follow the
    reader) and is hidden below 1100px. */
 .cbl-post .cbl-ad { max-width:720px; margin:34px 0; }
-.cbl-post .cbl-ad-box { width:100%; height:280px; overflow:hidden; }
-@media (max-width:600px){ .cbl-post .cbl-ad-box { height:250px; } }
+.cbl-post .cbl-ad-box { position:relative; width:100%; overflow:hidden; --ad-h:280px; }
+.cbl-post .cbl-ad-box::before { content:''; display:block; height:var(--ad-h); }
+@media (max-width:600px){ .cbl-post .cbl-ad-box { --ad-h:250px; } }
 .cbl-post .cbl-ad-label { font-family:${MONO}; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#6a6a6a; margin-bottom:6px; }
 .cbl-post .ad-rail { display:none; }
 @media (min-width:1100px){
   .cbl-post .ad-rail { display:block; position:absolute; top:0; right:0; bottom:0; width:300px; }
   .cbl-post .ad-rail .cbl-ad { margin:24px 0 0; }
-  .cbl-post .ad-rail .cbl-ad-box { width:300px; height:600px; }
+  .cbl-post .ad-rail .cbl-ad-box { width:300px; --ad-h:600px; }
 }
 /* The sidebar rail only spans .post-main (the story itself), so the side ad
    can never land on top of the "Keep exploring" cards. */
