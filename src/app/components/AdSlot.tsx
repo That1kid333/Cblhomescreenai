@@ -1,40 +1,83 @@
 import { useEffect, useRef } from 'react';
+import { useLocation } from 'react-router';
 
 /**
- * One Google AdSense display ad (publisher ca-pub-7535767218577910).
+ * Google AdSense (publisher ca-pub-7535767218577910). BLOG PAGES ONLY.
  *
- * The site is a single-page app, so Auto ads only scans the page it first loads
- * and tends to drop its ad at the very end of the page, below the footer. These
- * fixed slots sit where we want ads in a blog post and ask Google for an ad each
- * time they mount, so moving from post to post fills them again.
+ * Ads belong on the blog list (/blog) and inside blog stories (/blog/:slug),
+ * nowhere else. So the AdSense script is not in index.html: the first ad slot
+ * on a blog page loads it, once. Every other page (home, directory, studio...)
+ * never loads Google's ad code, so Auto ads can't drop an ad there either.
  *
- * Slot ids come from AdSense > Ads > By ad unit. Only used on blog posts; the
- * directory and the rest of the site stay ad-free.
+ * This is a single-page app, so once the script is in, it stays for the life of
+ * the tab. AdsRouteGuard (mounted in Layout) does one full page load when a
+ * reader leaves the blog for another page, which clears the script and any ad
+ * Google placed on its own.
+ *
+ * Slot ids come from AdSense > Ads > By ad unit.
  */
 export const AD_CLIENT = 'ca-pub-7535767218577910';
 export const AD_SLOTS = {
-  inPost: '2200203529', // "CBL Blog in-post", responsive display
+  inPost: '2200203529', // "CBL Blog in-post", responsive display (also used on the blog list)
   sidebar: '4407951500', // "CBL Blog sidebar", responsive display
 } as const;
 
-type Props = { slot: string; className?: string; label?: boolean };
+// No ?client= on the script: with it, Google also turns on Auto ads, which add
+// a floating bar at the bottom of the screen on top of our content. Without it,
+// Google only fills our own slots (each <ins> carries data-ad-client).
+const SCRIPT_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+
+/** The only paths allowed to show ads: the blog list and blog stories. */
+export function isAdRoute(pathname: string): boolean {
+  const p = pathname.replace(/\/+$/, '') || '/';
+  return p === '/blog' || p.startsWith('/blog/');
+}
 
 declare global {
   interface Window {
     adsbygoogle?: unknown[];
+    __cblAdsLoaded?: boolean;
   }
 }
+
+/** Add the AdSense script to the page once. Never on a non-blog path. */
+function loadAdSense() {
+  if (window.__cblAdsLoaded || !isAdRoute(window.location.pathname)) return;
+  window.__cblAdsLoaded = true;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = SCRIPT_SRC;
+  s.crossOrigin = 'anonymous';
+  document.head.appendChild(s);
+}
+
+/** Mounted once in Layout. If the AdSense script was loaded on a blog page and
+ *  the reader moves to a page outside the blog, load that page fresh so no
+ *  ad code or Google-placed ad follows them there. */
+export function AdsRouteGuard() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (window.__cblAdsLoaded && !isAdRoute(pathname)) {
+      window.location.reload();
+    }
+  }, [pathname]);
+  return null;
+}
+
+type Props = { slot: string; className?: string; label?: boolean };
 
 export function AdSlot({ slot, className, label = true }: Props) {
   const ref = useRef<HTMLModElement>(null);
 
   useEffect(() => {
     const ins = ref.current;
+    if (!isAdRoute(window.location.pathname)) return;
     // An <ins> can only be filled once; skip if Google already took this one.
     if (!ins || ins.getAttribute('data-adsbygoogle-status')) return;
     // A slot hidden by CSS (the sidebar on phones) has no width; asking Google
     // to fill it only wastes a request and logs an error.
     if (ins.offsetWidth === 0) return;
+    loadAdSense();
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
@@ -42,6 +85,8 @@ export function AdSlot({ slot, className, label = true }: Props) {
     }
   }, []);
 
+  // The wrapper reserves its own space (min-height + margins, set by the page's
+  // CSS) so an ad sits between blocks of content and never on top of them.
   return (
     <div className={`cbl-ad ${className ?? ''}`}>
       {label && <div className="cbl-ad-label">Advertisement</div>}
