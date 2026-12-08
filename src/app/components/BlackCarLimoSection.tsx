@@ -80,7 +80,7 @@ const CSS = `
 }
 @media (max-width: 960px) { .cbl-transport .bcl-suv { position:static; display:block; width:58%; max-width:260px; margin:0 0 14px; } }
 .cbl-transport .bcl-note { color:#8A8A8A; font-size:13px; line-height:1.5; margin-top:16px; max-width:62ch; text-wrap:pretty; }
-.cbl-transport .bcl-empty { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:4px; max-width:880px; }
+.cbl-transport .bcl-empty { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; margin-bottom:4px; max-width:880px; }
 .cbl-transport .bcl-card.bcl-sample { position:relative; border:1px dashed rgba(201,151,66,.55); }
 .cbl-transport .bcl-card.bcl-sample:hover { transform:none; }
 .cbl-transport .bcl-card.bcl-sample h3 { padding-right:72px; text-transform:uppercase; }
