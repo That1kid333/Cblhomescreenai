@@ -912,11 +912,18 @@ const TRAVELS_CSS = `
 }
 .cbl-travels .perk-soon h3 { color:#8a8a8a; padding-right:0; }
 .cbl-travels .perk-soon p { color:#6f6f6f; }
-@media (max-width:1100px){ .cbl-travels .perks-grid { grid-template-columns:1fr; } }
+@media (max-width:1100px){ .cbl-travels .perks-grid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:640px){
-  .cbl-travels .perk { flex-direction:column; padding:22px 20px 24px; }
-  .cbl-travels .perk-code { gap:8px; padding:10px 12px; }
-  .cbl-travels .perk-code .v { font-size:16px; letter-spacing:.05em; }
+  .cbl-travels .perk { flex-direction:column; align-items:stretch; padding:22px 18px 24px; min-width:0; }
+  .cbl-travels .perk-body { width:100%; }
+  .cbl-travels .perk-tag { position:static; display:inline-block; margin:2px 0 10px; }
+  .cbl-travels .perk h3 { padding-right:0; }
+  .cbl-travels .perk-code { flex-wrap:wrap; white-space:normal; row-gap:2px; gap:6px; padding:9px 10px; }
+  .cbl-travels .perk-code .n { white-space:nowrap; }
+  .cbl-travels .perk-code .dot { display:none; }
+  .cbl-travels .perk-code .k, .cbl-travels .perk-code .n { font-size:11px; letter-spacing:.06em; }
+  .cbl-travels .perk-code .v { font-size:15px; letter-spacing:.03em; }
+  .cbl-travels .perk-code .c { display:none; }
   .cbl-travels .perk-logo { width:160px; height:88px; }
   .cbl-travels .perk-soon { display:none; }
 }
@@ -2015,7 +2022,7 @@ function TravelPerksBand() {
   return (
     <section className="band tight perks-band" id="travel-perks">
       <div className="band-inner">
-        <div className="section-eyebrow">travel perks · member deals</div>
+        <div className="section-eyebrow">travel perks</div>
         <h2 className="section-h2" style={{ marginBottom: 10 }}>
           Member deals <span className="it">for your next trip</span>
         </h2>
@@ -2039,7 +2046,7 @@ function TravelPerksBand() {
                   <button type="button" className="perk-code" onClick={() => copy(p.code!)} aria-label={`Copy code ${p.code}`}>
                     <span className="k">Code</span>
                     <span className="v">{p.code}</span>
-                    {p.codeNote && <span className="n">· {p.codeNote}</span>}
+                    {p.codeNote && <span className="n"><span className="dot">· </span>{p.codeNote}</span>}
                     {copied === p.code && <span className="c">Copied</span>}
                   </button>
                 )}
