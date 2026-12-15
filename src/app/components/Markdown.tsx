@@ -16,7 +16,13 @@ import type { ReactNode } from 'react';
 // links land on ticketmaster.evyy.net while other advertisers use pxf.io, sjv.io,
 // 7eer.net or ojrq.net. All of them are listed, or a blog post's Ticketmaster
 // link would silently ship without the sponsored/nofollow the media kit requires.
-const AFFILIATE_HOST = /(^|\.)(tp\.media|awin1\.com|evyy\.net|pxf\.io|sjv\.io|7eer\.net|ojrq\.net)$/i;
+//
+// Daisycon (Dec 2026) is the same story as Impact, only stricter: each brand's
+// links run through that brand's OWN click host, so every Daisycon partner adds a
+// host here. JamboSim's is connect.jambosim.com. Only the click host is listed,
+// never the brand's main domain, so a plain editorial link to jambosim.com stays
+// a normal link.
+const AFFILIATE_HOST = /(^|\.)(tp\.media|awin1\.com|evyy\.net|pxf\.io|sjv\.io|7eer\.net|ojrq\.net|connect\.jambosim\.com)$/i;
 // Impact also issues numeric per-advertiser hosts of the form imp.i0123456.net.
 const IMPACT_NUMERIC_HOST = /^imp\.i\d+\.net$/i;
 function relFor(href: string): string {

@@ -106,7 +106,38 @@ export type Program =
   // affiliate (a $400 flight at ~1.5% is ~$6; a $600 room at 4% is ~$24). These
   // ride ALONGSIDE the flight on different sites, so they take nothing from it.
   | 'airhelp'
-  | 'gigsky' | 'yesim' | 'saily' | 'airalo';
+  | 'gigsky' | 'yesim' | 'saily' | 'airalo'
+  // Daisycon network — see DAISYCON below. Travel Perks (Travels → Travel Deals).
+  | 'jambosim';
+
+// ── Daisycon network ─────────────────────────────────────────────────────────
+// Our FOURTH network. Approved 2026-12-15: media "CityBucketList.com" (460549)
+// under publisher 502864, subscribed to the JamboSim campaign (21847). JamboVPN
+// (22022) was approved the same day but is not wired.
+//
+// Daisycon links run through the ADVERTISER'S OWN first-party click host, not a
+// shared network domain, so every Daisycon brand brings a new host:
+//   https://connect.jambosim.com/c/?si=<campaign>&li=<link>&wi=<media>&ws=<sub id>&dl=<path>
+// `si`/`li`/`wi` come from Daisycon → Material → Deeplinks and must never be hand
+// edited. `ws` is Daisycon's sub ID (our placement tag, same role as sub_id /
+// clickref / subId1). `dl` is the landing path on the brand's site with no
+// leading slash, url-encoded ("plans%2Fnorth-america"); empty = the homepage.
+// Verified 2026-12-15: both forms land on jambosim.com tagged
+// utm_source=daisycon & utm_campaign=460549_CityBucketList.com.
+//
+// When adding a Daisycon brand, also add its click host to AFFILIATE_HOST in
+// components/Markdown.tsx, or blog links to it ship without rel="sponsored".
+//
+// JamboSim campaign rules: 30-day attribution, 61-day approval, paid monthly in
+// EUR (EUR 25 minimum). 25% for the first 90 days if live by Dec 23 2026, then
+// 20% (never publish rates). Member code CITYBUCKETLIST15 (15% off, no expiry,
+// reusable) credits us too. Never bid on "jambosim" in search ads.
+const DAISYCON: Partial<Record<Program, { base: string; site: string }>> = {
+  jambosim: { base: 'https://connect.jambosim.com/c/?si=21847&li=1920005&wi=460549', site: 'https://jambosim.com' },
+};
+
+/** The JamboSim member code (Afroja at JamboSim, 2026-12-15). */
+export const JAMBOSIM_CODE = 'CITYBUCKETLIST15';
 
 // ── Impact network ───────────────────────────────────────────────────────────
 // Our THIRD network (approved 2026-08-07: Ticketmaster US plus ~24 countries and
@@ -162,11 +193,12 @@ function isPreviewHost(): boolean {
 export function networkOf(program: Program): ClickNetwork {
   if (program === 'ticketmaster') return 'ticketmaster';
   if (program in AWIN_MID) return 'awin';
+  if (program in DAISYCON) return 'daisycon';
   return 'travelpayouts';
 }
 
 export function isProgramReady(program: Program): boolean {
-  return !!AWIN_MID[program] || !!PROGRAM_BASE[program] || !!IMPACT_BASE[program];
+  return !!AWIN_MID[program] || !!PROGRAM_BASE[program] || !!IMPACT_BASE[program] || !!DAISYCON[program];
 }
 
 /**
@@ -196,6 +228,25 @@ export function buildAffiliateLink(
     url.searchParams.set('awinaffid', AWIN_AFFID);
     url.searchParams.set('ued', target); // URL handles the encoding
     url.searchParams.set('clickref', placement);
+    return url.toString();
+  }
+
+  // Daisycon network (advertiser click host, e.g. connect.jambosim.com). The
+  // target must be a page on the brand's own site; anything else returns null
+  // rather than silently landing the visitor somewhere we did not intend.
+  const daisycon = DAISYCON[program];
+  if (daisycon) {
+    let dl: string;
+    try {
+      const dest = new URL(target, daisycon.site);
+      if (dest.origin !== new URL(daisycon.site).origin) return null;
+      dl = `${dest.pathname}${dest.search}`.replace(/^\/+/, '');
+    } catch {
+      return null;
+    }
+    const url = new URL(daisycon.base);
+    url.searchParams.set('ws', placement);
+    url.searchParams.set('dl', dl); // URLSearchParams encodes "/" as %2F, as Daisycon's generator does
     return url.toString();
   }
 
@@ -1191,6 +1242,47 @@ export function preflightOffers(placement: string): PreflightOffer[] {
     break; // one eSIM brand only
   }
 
+  return out;
+}
+
+/**
+ * Travel Perks: member deals for members traveling abroad (Travels → Travel
+ * Deals tab). Separate from the Flights tab's one-brand eSIM slot on purpose:
+ * Keith kept Airalo there (Aug 31) and added JamboSim BESIDE it (Dec 2026), so
+ * the two never sit in the same row. Self-hides when nothing is wired.
+ */
+export type TravelPerk = {
+  program: Program;
+  partner: string;
+  logo: string;
+  logoAlt: string;
+  lines: string[];
+  code?: string;
+  codeNote?: string;
+  cta: string;
+  href: string;
+  tracked: boolean;
+};
+
+export function travelPerks(placement: string): TravelPerk[] {
+  const out: TravelPerk[] = [];
+  const jambo = affiliateHref('jambosim', 'https://jambosim.com/', `${placement}_jambosim`);
+  if (jambo) {
+    out.push({
+      program: 'jambosim',
+      partner: 'JamboSim',
+      // Cropped from the approved Dec 13 mockup art (colour mark on white), so it
+      // always sits on a white tile. Their own files: jambosim.com/material.
+      logo: '/travels/partners/jambosim-logo-tile.png',
+      logoAlt: 'JamboSim',
+      lines: ['Travel eSIM for 200+ countries.', 'Install before you fly, switch on when you land.'],
+      code: JAMBOSIM_CODE,
+      codeNote: '15% off',
+      cta: 'Get the deal',
+      href: jambo.href,
+      tracked: jambo.tracked,
+    });
+  }
   return out;
 }
 

@@ -21,7 +21,10 @@
  */
 import { ridesClient } from './supabase/ridesClient';
 
-export type ClickNetwork = 'expedia' | 'ticketmaster' | 'travelpayouts' | 'awin';
+// 'daisycon' needs the CBL-Rides affiliate_clicks_network_check constraint
+// widened to include it. Until that runs, a Daisycon row is rejected and
+// swallowed below: the click still goes out, and Daisycon's own stats count it.
+export type ClickNetwork = 'expedia' | 'ticketmaster' | 'travelpayouts' | 'awin' | 'daisycon';
 
 /**
  * Record an outbound affiliate click. FIRE AND FORGET — never awaited, never
