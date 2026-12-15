@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth';
 import { RIDER_BOOK_URL } from '../lib/constants';
 import { expediaStay, expediaStaySearch, expediaFlightSearch, vrboSearch } from '../lib/expedia';
 import { logAffiliateClick } from '../lib/clickLog';
-import { preflightOffers, arrivalTransferOffer, PARTNER_META, type Program } from '../lib/affiliates';
+import { preflightOffers, arrivalTransferOffer, travelPerks, networkOf, PARTNER_META, type Program } from '../lib/affiliates';
 import { useVisitorLocation, displayCity, seedCoords } from '../lib/location';
 import { PlatformNotice } from '../components/PlatformNotice';
 import { AttractionsAffiliate } from '../components/AttractionsAffiliate';
@@ -862,6 +862,71 @@ const TRAVELS_CSS = `
 .cbl-travels .deal h4 { font-family:${DISPLAY}; font-weight:900; font-size:17px; line-height:1.1; text-transform:uppercase; letter-spacing:-.005em; margin-bottom:4px; }
 .cbl-travels .deal .partner { font-family:${MONO}; font-size:10px; color:#C99742; letter-spacing:.14em; text-transform:uppercase; margin-bottom:6px; }
 .cbl-travels .deal p { font-size:12px; color:#A8A8A8; line-height:1.45; }
+
+/* ── Travel Perks (approved mockup, Dec 13 2026) ── */
+.cbl-travels .perks-band { background:#0A0A0A; scroll-margin-top:150px; }
+.cbl-travels .perks-lede { max-width:none; margin-bottom:6px; text-wrap:balance; }
+.cbl-travels .perks-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:22px; }
+.cbl-travels .perk {
+  position:relative; display:flex; gap:22px; align-items:flex-start;
+  background:#100D08; border:1px solid rgba(201,151,66,.75);
+  border-radius:18px; padding:28px 28px 30px;
+}
+.cbl-travels .perk-logo {
+  flex-shrink:0; width:180px; height:100px; background:#fff; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; padding:14px;
+}
+.cbl-travels .perk-logo img { max-width:100%; max-height:100%; display:block; }
+.cbl-travels .perk-body { min-width:0; }
+.cbl-travels .perk-tag {
+  position:absolute; top:22px; right:22px;
+  font-family:${MONO}; font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+  color:#C99742; border:1px solid #C99742; border-radius:999px; padding:5px 12px;
+}
+.cbl-travels .perk h3 {
+  font-family:${DISPLAY}; font-weight:900; font-size:24px; line-height:1.1; letter-spacing:.01em;
+  text-transform:uppercase; color:#fff; margin:2px 0 10px; padding-right:96px;
+}
+.cbl-travels .perk p { font-size:16px; line-height:1.5; color:#D6D6D6; margin:0; text-wrap:pretty; }
+.cbl-travels .perk-code {
+  display:inline-flex; align-items:center; gap:10px; flex-wrap:nowrap; white-space:nowrap; max-width:100%;
+  margin:16px 0 18px; padding:10px 16px; background:transparent; color:#fff; cursor:copy;
+  border:1.5px dashed #C99742; border-radius:10px; text-align:left;
+}
+.cbl-travels .perk-code .k { font-family:${MONO}; font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#C99742; }
+.cbl-travels .perk-code .v { font-family:${DISPLAY}; font-weight:900; font-size:18px; letter-spacing:.08em; }
+.cbl-travels .perk-code .n { font-family:${MONO}; font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#C99742; }
+.cbl-travels .perk-code .c { font-family:${MONO}; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8a8a8a; margin-left:4px; }
+.cbl-travels .perk-code .c { color:#4DBF66; }
+.cbl-travels .perk-cta {
+  display:table; background:#C99742; color:#000; text-decoration:none;
+  padding:14px 28px; border-radius:999px;
+  font-family:${DISPLAY}; font-weight:900; font-size:14px; letter-spacing:.14em; text-transform:uppercase;
+}
+.cbl-travels .perk-cta:hover { background:#DDB15F; }
+.cbl-travels .perk-soon { background:transparent; border:1px dashed rgba(255,255,255,.12); }
+.cbl-travels .perk-logo.soon {
+  width:120px; height:120px; background:transparent; border:1px dashed rgba(255,255,255,.16);
+  font-family:${MONO}; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+  color:#6f6f6f; text-align:center; line-height:1.4;
+}
+.cbl-travels .perk-soon h3 { color:#8a8a8a; padding-right:0; }
+.cbl-travels .perk-soon p { color:#6f6f6f; }
+@media (max-width:1100px){ .cbl-travels .perks-grid { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px){
+  .cbl-travels .perk { flex-direction:column; align-items:stretch; padding:22px 18px 24px; min-width:0; }
+  .cbl-travels .perk-body { width:100%; }
+  .cbl-travels .perk-tag { position:static; display:inline-block; margin:2px 0 10px; }
+  .cbl-travels .perk h3 { padding-right:0; }
+  .cbl-travels .perk-code { flex-wrap:wrap; white-space:normal; row-gap:2px; gap:6px; padding:9px 10px; }
+  .cbl-travels .perk-code .n { white-space:nowrap; }
+  .cbl-travels .perk-code .dot { display:none; }
+  .cbl-travels .perk-code .k, .cbl-travels .perk-code .n { font-size:11px; letter-spacing:.06em; }
+  .cbl-travels .perk-code .v { font-size:15px; letter-spacing:.03em; }
+  .cbl-travels .perk-code .c { display:none; }
+  .cbl-travels .perk-logo { width:160px; height:88px; }
+  .cbl-travels .perk-soon { display:none; }
+}
 
 /* ── Responsive ── */
 @media (max-width:1100px){
@@ -1933,6 +1998,83 @@ function BuckeeBand() {
   );
 }
 
+/**
+ * Travel Perks: member deals for trips abroad (approved mockup, Dec 13 2026).
+ * One gold-ringed card per wired partner plus a quiet "more soon" slot, so a
+ * single partner never looks like a lonely grid. The disclosure sits directly
+ * above the cards, inside the same band, before any click. Self-hides when no
+ * perk is wired.
+ */
+function TravelPerksBand() {
+  const perks = travelPerks('travels_perks');
+  const [copied, setCopied] = useState<string | null>(null);
+  if (!perks.length) return null;
+  const copy = (code: string) => {
+    try {
+      void navigator.clipboard?.writeText(code).then(
+        () => setCopied(code),
+        () => {},
+      );
+    } catch {
+      /* clipboard blocked: the code is printed on the card anyway */
+    }
+  };
+  return (
+    <section className="band tight perks-band" id="travel-perks">
+      <div className="band-inner">
+        <div className="section-eyebrow">travel perks</div>
+        <h2 className="section-h2" style={{ marginBottom: 10 }}>
+          Member deals <span className="it">for your next trip</span>
+        </h2>
+        <p className="section-lede perks-lede">
+          Partners we picked for members traveling abroad. Your rides stay with your driver.
+        </p>
+        <AffiliateDisclosure inline />
+        <div className="perks-grid">
+          {perks.map((p) => (
+            <div key={p.program} className="perk">
+              <div className="perk-logo">
+                <img src={p.logo} alt={p.logoAlt} />
+              </div>
+              <div className="perk-body">
+                <span className="perk-tag">Partner</span>
+                <h3>{p.partner}</h3>
+                {p.lines.map((l) => (
+                  <p key={l}>{l}</p>
+                ))}
+                {p.code && (
+                  <button type="button" className="perk-code" onClick={() => copy(p.code!)} aria-label={`Copy code ${p.code}`}>
+                    <span className="k">Code</span>
+                    <span className="v">{p.code}</span>
+                    {p.codeNote && <span className="n"><span className="dot">· </span>{p.codeNote}</span>}
+                    {copied === p.code && <span className="c">Copied</span>}
+                  </button>
+                )}
+                <a
+                  className="perk-cta"
+                  href={p.href}
+                  target="_blank"
+                  rel="sponsored nofollow noopener noreferrer"
+                  onClick={() => logAffiliateClick(networkOf(p.program), `travels_perks_${p.program}`)}
+                >
+                  {p.cta}
+                </a>
+              </div>
+            </div>
+          ))}
+          <div className="perk perk-soon" aria-hidden="true">
+            <div className="perk-logo soon">Next<br />partner</div>
+            <div className="perk-body">
+              <h3>More travel perks soon</h3>
+              <p>Airport transfers, travel insurance and more, added as we find partners we trust.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function DealsBand() {
   return (
     <section className="band tight deals-band">
@@ -2138,7 +2280,20 @@ function VrboSection({
 }
 
 export function Travels() {
-  const [tab, setTab] = useState<TabKey>('HOTELS');
+  // ?tab=deals (any TABS key, any case) opens that tab, so posts and social links
+  // can point straight at Travel Perks: /travels?tab=deals#travel-perks
+  const [tab, setTab] = useState<TabKey>(() => {
+    if (typeof window === 'undefined') return 'HOTELS';
+    const want = new URLSearchParams(window.location.search).get('tab')?.toUpperCase();
+    return TABS.some((t) => t.key === want) ? (want as TabKey) : 'HOTELS';
+  });
+  // The perks band mounts with the tab, after the browser has already tried the
+  // #travel-perks anchor, so scroll to it once on arrival.
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.location.hash !== '#travel-perks') return;
+    const t = window.setTimeout(() => document.getElementById('travel-perks')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+    return () => window.clearTimeout(t);
+  }, []);
   // Flight destination as typed, lifted so the arrival-transfer card can key off it.
   const [flightTo, setFlightTo] = useState('');
   // Same keyless IP detection Eats and Attractions use — no permission prompt.
@@ -2308,12 +2463,18 @@ export function Travels() {
       <AttractionsAffiliate placement="travels" />
 
       {tab === 'BUCKEE' && <BuckeeBand />}
-      {tab === 'DEALS' && <DealsBand />}
+      {tab === 'DEALS' && (
+        <>
+          <TravelPerksBand />
+          <DealsBand />
+        </>
+      )}
 
       {/* Buckee + Deals also anchor the bottom of the lodging tabs */}
       {isLodging && (
         <>
           <BuckeeBand />
+          <TravelPerksBand />
           <DealsBand />
         </>
       )}
