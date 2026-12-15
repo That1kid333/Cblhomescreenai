@@ -655,6 +655,17 @@ type TravelDeal = {
 
 const TRAVEL_DEALS: TravelDeal[] = [
   {
+    // JamboSim travel eSIM (Daisycon, approved 2026-12-15). Member code CITYBUCKETLIST15:
+    // 15% off, no expiry, reusable, and code-only sales credit us too. No logoChip: the
+    // only mark we hold is colour-on-white, which the chip's white filter would flatten
+    // into a blank tile, so the gold partner label stands in.
+    id: "jambosim-esim", program: "jambosim", badge: "15%", badgeSmall: "off eSIM",
+    partner: "JamboSim", title: "Travel eSIM in 200+ countries",
+    terms: "Local data the moment you land, with no roaming bill. Install before you fly, switch on when you land.",
+    code: "CITYBUCKETLIST15", dest: "https://jambosim.com/", placement: "directory_deal_jambosim",
+    expires: "2029-12-31",
+  },
+  {
     id: "gocity-ny-bigbus", program: "gocity", badge: "FREE", badgeSmall: "bus tour",
     partner: "Go City", title: "New York Explorer Pass",
     terms: "Free Big Bus Tour (worth up to $81) with the 5, 6, 7 and 10-choice New York Explorer Passes.",
