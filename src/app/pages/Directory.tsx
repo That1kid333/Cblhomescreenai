@@ -343,6 +343,7 @@ const DIR_CSS = `
 .cbl-dir .coupon .terms { font-size:11px; line-height:1.4; color:#888; }
 .cbl-dir .coupon .code { margin-top:6px; font-family:${MONO}; font-size:11px; color:#fff; letter-spacing:.14em; border-top:1px solid rgba(255,255,255,.06); padding-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .cbl-dir .coupon .code b { color:#C99742; }
+.cbl-dir .coupon .code .code-unit { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
 .cbl-dir .code-copy { font-family:${MONO}; font-size:11px; font-weight:700; letter-spacing:.14em; color:#C99742; background:rgba(201,151,66,.12); border:1px solid rgba(201,151,66,.45); border-radius:8px 0 8px 0; padding:3px 9px; cursor:pointer; transition:background .16s, color .16s, border-color .16s; user-select:none; }
 .cbl-dir .code-copy:hover { background:#C99742; color:#0A0A0A; }
 .cbl-dir .code-copy:focus-visible { outline:2px solid #C99742; outline-offset:2px; }
@@ -655,6 +656,17 @@ type TravelDeal = {
 
 const TRAVEL_DEALS: TravelDeal[] = [
   {
+    // JamboSim travel eSIM (Daisycon, approved 2026-12-15). Member code CITYBUCKETLIST15:
+    // 15% off, no expiry, reusable, and code-only sales credit us too. No logoChip: the
+    // only mark we hold is colour-on-white, which the chip's white filter would flatten
+    // into a blank tile, so the gold partner label stands in.
+    id: "jambosim-esim", program: "jambosim", badge: "15%", badgeSmall: "off eSIM",
+    partner: "JamboSim", title: "Travel eSIM in 200+ countries",
+    terms: "Local data the moment you land, with no roaming bill. Install before you fly, switch on when you land.",
+    code: "CITYBUCKETLIST15", dest: "https://jambosim.com/", placement: "directory_deal_jambosim",
+    expires: "2029-12-31",
+  },
+  {
     id: "gocity-ny-bigbus", program: "gocity", badge: "FREE", badgeSmall: "bus tour",
     partner: "Go City", title: "New York Explorer Pass",
     terms: "Free Big Bus Tour (worth up to $81) with the 5, 6, 7 and 10-choice New York Explorer Passes.",
@@ -749,7 +761,9 @@ function TravelDealCard({ d }: { d: TravelDeal }) {
         <h4>{d.title}</h4>
         <div className="terms">{d.terms}</div>
         <div className="code">
-          {d.code ? <>Code <CouponCode code={d.code} /> · </> : null}
+          {/* "Code XXXX" stays one unit; the row's gap separates it from the CTA, so a long
+              code (CITYBUCKETLIST15) wraps the CTA to its own line with no stray "·" left behind. */}
+          {d.code ? <span className="code-unit">Code <CouponCode code={d.code} /></span> : null}
           <span className="deal-cta">Get the deal →</span>
         </div>
       </div>
