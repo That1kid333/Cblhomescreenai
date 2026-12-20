@@ -27,7 +27,7 @@ Members can connect their own AI assistant (Claude, ChatGPT, or any app that sup
 
 - MCP server (connection URL): https://app.citybucketlist.com/mcp
 - How to connect: in the City Bucket List app go to Settings, then Agent Connect, and copy the URL. Add it as a custom connector in your AI app, then approve the connection on the City Bucket List sign-in screen. Disconnect any time from Settings, then Agent Connect.
-- What agents can do today for riders: check upcoming and past rides and their status; see connected drivers; get the exact price from your driver for a trip (priced by City Bucket List's servers); book a ride with your preferred driver, paying in person, only after the rider confirms; cancel a ride that has no card payment on it; check wallet balance and reward points.
+- What agents can do today for riders: check upcoming and past rides and their status; see connected drivers; get the exact price from your driver for a trip (priced by City Bucket List's servers); book a ride with your preferred driver, paying in person, only after the rider confirms; cancel a ride that has no card payment on it; check reward points.
 - What agents can do today for drivers: see today's schedule and upcoming rides; see pending ride requests; get an earnings summary.
 - Coming soon (not available yet): booking with card payment; drivers accepting or declining rides through their agent; concierge and partner tools.
 - Safety: the member approves every connection on City Bucket List's own sign-in page; agents only see the member's own account; bookings need the member's confirmation; agents can never add cards or bank accounts or change the account; members can disconnect any time; every agent action is logged.

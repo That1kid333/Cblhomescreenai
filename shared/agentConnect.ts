@@ -24,7 +24,7 @@ export const RIDER_CAPABILITIES: string[] = [
   'Get the exact price from your driver for a trip, priced by CityBucketList’s servers',
   'Book a ride with your preferred driver, paying in person, only after you confirm',
   'Cancel a ride that has no card payment on it',
-  'Check your wallet balance and reward points',
+  'Check your reward points',
 ];
 
 export const DRIVER_CAPABILITIES: string[] = [
@@ -80,7 +80,7 @@ export const AGENT_CONNECT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'What can an agent do for a rider today?',
     answer:
-      'An agent can check your upcoming and past rides and their status, show the drivers you are connected to, get the exact price from your driver for a trip (priced by CityBucketList’s servers), book a ride with your preferred driver paying in person (only after you confirm), cancel a ride that has no card payment on it, and check your wallet balance and reward points.',
+      'An agent can check your upcoming and past rides and their status, show the drivers you are connected to, get the exact price from your driver for a trip (priced by CityBucketList’s servers), book a ride with your preferred driver paying in person (only after you confirm), cancel a ride that has no card payment on it, and check your reward points.',
   },
   {
     question: 'What can an agent do for a driver today?',
