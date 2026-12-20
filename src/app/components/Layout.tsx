@@ -18,6 +18,7 @@ const MOBILE_NAV: MobileSection[] = [
       { label: 'Our Story', to: '/our-story' },
       { label: 'Meet the Buckee Family', to: '/meet-buckee' },
       { label: 'How It Works', to: '/how-it-works' },
+      { label: 'Agent Connect', to: '/agent-connect' },
       { label: 'FAQ', to: '/faq' },
       { label: 'Contact Us', to: '/contact' },
     ],
@@ -142,6 +143,10 @@ export function Layout() {
                       <div className="border-b border-gray-600 border-dotted mx-4"></div>
                       <Link to="/how-it-works" className="block px-4 py-2 text-sm text-white hover:bg-[#FDB913] hover:text-black transition-colors">
                         How It Works
+                      </Link>
+                      <div className="border-b border-gray-600 border-dotted mx-4"></div>
+                      <Link to="/agent-connect" className="block px-4 py-2 text-sm text-white hover:bg-[#FDB913] hover:text-black transition-colors">
+                        Agent Connect
                       </Link>
                       <div className="border-b border-gray-600 border-dotted mx-4"></div>
                       <Link to="/faq" className="block px-4 py-2 text-sm text-white hover:bg-[#FDB913] hover:text-black transition-colors">
@@ -419,6 +424,7 @@ export function Layout() {
             </div>
             <div className="flex items-center gap-6 text-[10px] uppercase">
               <Link to="/app" className="hover:text-[#FDB913] transition-colors">Get the App</Link>
+              <Link to="/agent-connect" className="hover:text-[#FDB913] transition-colors">Agent Connect</Link>
               <a href="https://app.citybucketlist.com/privacy" className="hover:text-[#FDB913] transition-colors">Privacy</a>
               <a href="https://app.citybucketlist.com/terms" className="hover:text-[#FDB913] transition-colors">Terms</a>
               <a href="https://app.citybucketlist.com/membership" className="hover:text-[#FDB913] transition-colors">Membership</a>

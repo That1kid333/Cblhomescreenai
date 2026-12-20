@@ -519,6 +519,22 @@ const HOME_CSS = `
   .cbl-home .family-figs img { height:150px; }
 }
 
+/* ── Agent Connect teaser (→ /agent-connect) ── */
+.cbl-home .agent-band { background:linear-gradient(180deg,#0A0A0A,#0F0C05); border-bottom:1px solid rgba(201,151,66,.18); }
+.cbl-home .agent-inner { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; }
+.cbl-home .agent-copy .btn-primary { margin-top:6px; }
+.cbl-home .agent-asks { display:flex; flex-direction:column; gap:12px; }
+.cbl-home .agent-ask {
+  background:#141414; border:1px solid #262626; border-radius:18px 0 18px 0; padding:16px 20px;
+  font-family:${DISPLAY}; font-weight:800; font-size:19px; line-height:1.2; color:#fff;
+}
+.cbl-home .agent-ask small { display:block; margin-bottom:6px; font-family:${MONO}; font-weight:400; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:${GOLD}; }
+.cbl-home .agent-url { margin-top:14px; font-family:${MONO}; font-size:13px; color:#8a8a8a; overflow-wrap:anywhere; }
+.cbl-home .agent-url b { color:${GOLD}; font-weight:600; }
+@media (max-width:1000px) {
+  .cbl-home .agent-inner { grid-template-columns:1fr; gap:28px; }
+}
+
 /* ── Hero media (rotating) ── */
 .cbl-home .hero-media {
   position:relative; border-radius:18px 0 18px 0; overflow:hidden;
@@ -1034,6 +1050,43 @@ export function Home() {
               decoding="async"
               alt="The CityBucketList rider dashboard on an iPhone: book a ride, message your preferred driver, plan a trip with Buckee, and share your referral QR code"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Agent Connect (teaser → /agent-connect) ── */}
+      <section className="band agent-band">
+        <div className="band-inner agent-inner">
+          <div className="agent-copy">
+            <div className="section-eyebrow">new · agent connect</div>
+            <h2 className="section-h2">
+              Use CBL <span className="it">by just asking</span>
+            </h2>
+            <p className="section-lede">
+              Connect your own AI assistant, Claude, ChatGPT or any app that supports MCP custom
+              connectors, to your CityBucketList account. Check a ride, get your driver&rsquo;s
+              price, or see today&rsquo;s schedule. You approve every connection, and nothing books
+              without your yes.
+            </p>
+            <Link className="btn-primary" to="/agent-connect">
+              See Agent Connect →
+            </Link>
+          </div>
+          <div>
+            <div className="agent-asks">
+              <div className="agent-ask">
+                <small>riders</small>&ldquo;Book my usual airport ride Friday at 6am.&rdquo;
+              </div>
+              <div className="agent-ask">
+                <small>riders</small>&ldquo;What&rsquo;s my driver&rsquo;s price to PIT tomorrow 5pm?&rdquo;
+              </div>
+              <div className="agent-ask">
+                <small>drivers</small>&ldquo;What&rsquo;s on my schedule today?&rdquo;
+              </div>
+            </div>
+            <p className="agent-url">
+              Connection URL: <b>app.citybucketlist.com/mcp</b>
+            </p>
           </div>
         </div>
       </section>

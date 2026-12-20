@@ -102,6 +102,9 @@
 [[edge_functions]]
   path = "/arcade"
   function = "prerender"
+[[edge_functions]]
+  path = "/agent-connect"
+  function = "prerender"
 
 # Dynamic sitemap listing static pages + all published blog posts.
 [[edge_functions]]
@@ -230,6 +233,11 @@
 
 [[redirects]]
   from = "/app"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/agent-connect"
   to = "/index.html"
   status = 200
 

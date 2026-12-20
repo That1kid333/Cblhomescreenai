@@ -13,6 +13,15 @@ import type { Context } from 'https://edge.netlify.com';
 // Plain data shared with src/app/pages/FAQ.tsx, so the FAQ markup always
 // matches the questions on the page.
 import { FAQ_DATA } from '../../shared/faq.ts';
+// Same idea for /agent-connect: its URL, capabilities and FAQ live in one file.
+import {
+  AGENT_CONNECT_FAQ,
+  AGENT_CONNECT_URL,
+  COMING_SOON,
+  DRIVER_CAPABILITIES,
+  RIDER_CAPABILITIES,
+  SAFETY_POINTS,
+} from '../../shared/agentConnect.ts';
 
 const SUPABASE_URL = 'https://jgbaqzgkdqqvxmqytgsx.supabase.co';
 const PUBLISHABLE = 'sb_publishable_ftx_EkI4-nj0vfUqbP0FzQ_XRGsXZJ9';
@@ -344,6 +353,15 @@ const STATIC_PAGES: Record<string, StaticPage> = {
     sub: 'Your city. Your driver.',
     body: `<p>The CityBucketList app is on the App Store and Google Play, and the same account works in your browser at app.citybucketlist.com. Text your independent driver before you ride, let Buckee plan the whole trip, and share your member code. ${SAAS_NOTE}</p><ul><li><a href="https://apps.apple.com/us/app/citybucketlist/id6809569228">Download on the App Store</a></li><li><a href="https://play.google.com/store/apps/details?id=com.citybucketlist.app">Get it on Google Play</a></li></ul>`,
   },
+  '/agent-connect': {
+    title: 'Agent Connect: Use CityBucketList With Your AI',
+    description:
+      'Connect Claude, ChatGPT or any MCP-enabled AI assistant to your CityBucketList account and use CBL by just asking. Check rides, get prices, see schedules.',
+    eyebrow: 'agent connect · works with claude and chatgpt',
+    h1: 'Agent Connect: use CityBucketList by just asking',
+    sub: 'Connect your own AI assistant to your CityBucketList account',
+    body: `<p>Agent Connect lets members connect their own AI assistant (Claude, ChatGPT, or any app that supports MCP custom connectors) to their CityBucketList account and use CBL by just asking. ${SAAS_NOTE} Riders book with their own chosen independent driver.</p><h2>How to connect</h2><ol><li>In the CityBucketList app, go to Settings, then Agent Connect, and copy the connection URL: <code>${esc(AGENT_CONNECT_URL)}</code></li><li>Add it as a custom connector in your AI app.</li><li>Approve the connection on the CityBucketList sign-in screen.</li></ol><p>Disconnect any time from Settings, then Agent Connect.</p><h2>What agents can do for riders today</h2><ul>${RIDER_CAPABILITIES.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><h2>What agents can do for drivers today</h2><ul>${DRIVER_CAPABILITIES.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><h2>Coming soon</h2><p>Not live yet:</p><ul>${COMING_SOON.map((c) => `<li>${esc(c)} (coming soon)</li>`).join('')}</ul><h2>Safety</h2><ul>${SAFETY_POINTS.map((s) => `<li><strong>${esc(s.title)}.</strong> ${esc(s.text)}</li>`).join('')}</ul><h2>Agent Connect FAQ</h2>${AGENT_CONNECT_FAQ.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join('')}`,
+  },
   '/arcade': {
     title: 'Arcade: Free Games | City Bucket List',
     description:
@@ -364,7 +382,7 @@ function renderStatic(p: StaticPage): string {
 // audit, Nov 2026). Mirrors the menu in src/app/components/Layout.tsx; React
 // replaces it for real visitors, the same as the page text.
 const SITE_LINKS: { label: string; links: [string, string][] }[] = [
-  { label: 'About', links: [['/our-story', 'Our Story'], ['/meet-buckee', 'Meet the Buckee Family'], ['/how-it-works', 'How It Works'], ['/faq', 'FAQ'], ['/contact', 'Contact Us']] },
+  { label: 'About', links: [['/our-story', 'Our Story'], ['/meet-buckee', 'Meet the Buckee Family'], ['/how-it-works', 'How It Works'], ['/agent-connect', 'Agent Connect'], ['/faq', 'FAQ'], ['/contact', 'Contact Us']] },
   { label: 'Explore', links: [['/travels', 'Travels'], ['/transportation', 'Transportation'], ['/eats-and-drinks', 'Eats & Drinks'], ['/attractions', 'Attractions'], ['/delivery', 'Delivery'], ['/arcade', 'Arcade']] },
   { label: 'Partners', links: [['/concierge', 'Hotel & Concierge Program'], ['/affiliates', 'Become An Affiliate'], ['/partner-restaurants', 'Partner Restaurants'], ['/partner-attractions', 'Partner Attractions']] },
   { label: 'Read & browse', links: [['/blog', 'CBL Blog'], ['/directory', 'Local Directory'], ['/app', 'Get the App']] },
@@ -379,7 +397,7 @@ function renderSiteNav(): string {
 
 function renderSiteFooter(): string {
   // Same links as the live footer in Layout.tsx.
-  return `<footer><ul><li><a href="/our-story">Story</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li><li><a href="/affiliates">Partners</a></li><li><a href="/app">Get the App</a></li><li><a href="https://app.citybucketlist.com/privacy">Privacy</a></li><li><a href="https://app.citybucketlist.com/terms">Terms</a></li><li><a href="https://app.citybucketlist.com/membership">Membership</a></li></ul></footer>`;
+  return `<footer><ul><li><a href="/our-story">Story</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li><li><a href="/affiliates">Partners</a></li><li><a href="/app">Get the App</a></li><li><a href="/agent-connect">Agent Connect</a></li><li><a href="https://app.citybucketlist.com/privacy">Privacy</a></li><li><a href="https://app.citybucketlist.com/terms">Terms</a></li><li><a href="https://app.citybucketlist.com/membership">Membership</a></li></ul></footer>`;
 }
 
 function injectRoot(html: string, content: string): string {
@@ -801,10 +819,47 @@ export default async function handler(req: Request, context: Context): Promise<R
       };
       // Home carries who CBL is (logo, social profiles) and the site itself;
       // every other page points back to them by @id.
+      // Agent Connect: the page, its FAQ (word for word as on the page) and the
+      // feature itself as a SoftwareApplication, so AI search and agents can tell
+      // what it is, what it connects to and what it can do today.
+      const agentConnectLd = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          page,
+          {
+            '@type': 'FAQPage',
+            '@id': `${canonical}#faq`,
+            url: canonical,
+            isPartOf: { '@id': `${canonical}#webpage` },
+            mainEntity: AGENT_CONNECT_FAQ.map((f) => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+            })),
+          },
+          {
+            '@type': 'SoftwareApplication',
+            '@id': `${canonical}#software`,
+            name: 'CityBucketList Agent Connect',
+            description:
+              'Agent Connect lets members connect their own AI assistant (Claude, ChatGPT, or any app that supports MCP custom connectors) to their CityBucketList account and use CBL by just asking.',
+            url: canonical,
+            applicationCategory: 'TravelApplication',
+            applicationSubCategory: 'MCP connector',
+            operatingSystem: 'Web',
+            installUrl: AGENT_CONNECT_URL,
+            featureList: [...RIDER_CAPABILITIES.map((c) => `Riders: ${c}`), ...DRIVER_CAPABILITIES.map((c) => `Drivers: ${c}`)],
+            publisher: { '@id': `${origin}/#organization` },
+            isPartOf: { '@id': `${origin}/#website` },
+          },
+        ],
+      };
       const jsonld =
         path === '/'
           ? { '@context': 'https://schema.org', '@graph': [organizationLd(origin, staticPage.description), websiteLd(origin), page] }
-          : { '@context': 'https://schema.org', ...page };
+          : path === '/agent-connect'
+            ? agentConnectLd
+            : { '@context': 'https://schema.org', ...page };
       html = injectHead(html, {
         title: staticPage.title,
         description: staticPage.description,
