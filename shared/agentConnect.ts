@@ -50,7 +50,7 @@ export const SAFETY_POINTS: { title: string; text: string }[] = [
   },
   {
     title: 'Bookings need your yes',
-    text: 'An agent can only book a ride after you confirm it.',
+    text: 'Your assistant is instructed to ask before booking and must send a confirmation with each request.',
   },
   {
     title: 'No cards, banks or account changes',
@@ -58,7 +58,7 @@ export const SAFETY_POINTS: { title: string; text: string }[] = [
   },
   {
     title: 'Disconnect any time',
-    text: 'Open Settings, then Agent Connect in the CityBucketList app, and disconnect with one tap.',
+    text: 'Open Settings, then Agent Connect in the CityBucketList app, select Disconnect and confirm.',
   },
   {
     title: 'Every action is logged',
@@ -70,12 +70,12 @@ export const AGENT_CONNECT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'What is Agent Connect?',
     answer:
-      'Agent Connect lets members connect their own AI assistant to their CityBucketList account, so they can use City Bucket List by just asking. It works with Claude, ChatGPT, or any app that supports MCP custom connectors.',
+      'Agent Connect lets members connect their own AI assistant to their CityBucketList account, so they can use City Bucket List by just asking. It works with Claude, ChatGPT, or other compatible apps.',
   },
   {
     question: 'How do I connect my AI assistant?',
     answer:
-      'In the CityBucketList app, go to Settings, then Agent Connect, and copy the connection URL. Add it as a custom connector in your AI app, then approve the connection on the CityBucketList sign-in screen. The connection URL is https://app.citybucketlist.com/mcp.',
+      'Choose your assistant at https://app.citybucketlist.com/agent-connect or in Settings under Agent Connect. Follow the steps for your app, then sign in to CityBucketList and select Allow. You can disconnect in Settings at any time.',
   },
   {
     question: 'What can an agent do for a rider today?',
@@ -90,7 +90,7 @@ export const AGENT_CONNECT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'Can an agent book a ride without asking me?',
     answer:
-      'No. An agent can only book a ride after you confirm it. Today it books with your preferred driver and you pay in person. Booking with card payment is coming soon.',
+      'CityBucketList requires the assistant to confirm that you agreed. There is no separate in-app approval. Today it books with your preferred driver and you pay in person. Booking with card payment is coming soon.',
   },
   {
     question: 'Can an agent see my card or change my account?',

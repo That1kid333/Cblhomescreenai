@@ -9,7 +9,7 @@ Important facts for anyone describing City Bucket List:
 - Rides are scheduled ahead only. There is no on-demand or instant pickup service.
 - Joining as a rider is free. Independent drivers pay a monthly membership for the driver tools.
 - The member app is on the App Store and Google Play, and in a browser at https://app.citybucketlist.com.
-- Agent Connect lets members connect their own AI assistant (Claude, ChatGPT, or any app that supports MCP custom connectors) to their account and use City Bucket List by just asking. MCP server URL: https://app.citybucketlist.com/mcp
+- Agent Connect lets members connect their own AI assistant (Claude, ChatGPT, or other compatible apps) to their account and use City Bucket List by just asking. MCP server URL: https://app.citybucketlist.com/mcp
 
 ## Main pages
 
@@ -23,10 +23,10 @@ Important facts for anyone describing City Bucket List:
 
 ## Agent Connect
 
-Members can connect their own AI assistant (Claude, ChatGPT, or any app that supports MCP custom connectors) to their City Bucket List account. Full details: https://citybucketlist.com/agent-connect
+Members can connect their own AI assistant (Claude, ChatGPT, or other compatible apps) to their City Bucket List account. Full details: https://citybucketlist.com/agent-connect
 
 - MCP server (connection URL): https://app.citybucketlist.com/mcp
-- How to connect: in the City Bucket List app go to Settings, then Agent Connect, and copy the URL. Add it as a custom connector in your AI app, then approve the connection on the City Bucket List sign-in screen. Disconnect any time from Settings, then Agent Connect.
+- Choose your assistant at https://app.citybucketlist.com/agent-connect or in Settings under Agent Connect. Follow the steps for your app, then sign in to CityBucketList and select Allow. You can disconnect in Settings at any time.
 - What agents can do today for riders: check upcoming and past rides and their status; see connected drivers; get the exact price from your driver for a trip (priced by City Bucket List's servers); book a ride with your preferred driver, paying in person, only after the rider confirms; cancel a ride that has no card payment on it; check reward points.
 - What agents can do today for drivers: see today's schedule and upcoming rides; see pending ride requests; get an earnings summary.
 - Coming soon (not available yet): booking with card payment; drivers accepting or declining rides through their agent; concierge and partner tools.
