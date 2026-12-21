@@ -30,6 +30,7 @@ const STATIC_PATHS = [
   '/faq',
   '/contact',
   '/app',
+  '/agent-connect',
   '/arcade',
   '/feedback',
   '/terms',

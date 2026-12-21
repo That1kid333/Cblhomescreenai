@@ -59,6 +59,7 @@ export const router = createBrowserRouter([
       { path: 'our-story', lazy: page(() => import('./pages/OurStory'), (m) => m.OurStory) },
       { path: 'how-it-works', lazy: page(() => import('./pages/HowItWorks'), (m) => m.HowItWorks) },
       { path: 'app', lazy: page(() => import('./pages/GetTheApp'), (m) => m.GetTheApp) },
+      { path: 'agent-connect', lazy: page(() => import('./pages/AgentConnect'), (m) => m.AgentConnect) },
       { path: 'meet-buckee', lazy: page(() => import('./pages/MeetBuckee'), (m) => m.MeetBuckee) },
       { path: 'blog', lazy: page(() => import('./pages/Blog'), (m) => m.Blog) },
       { path: 'blog/:slug', lazy: page(() => import('./pages/BlogPost'), (m) => m.BlogPost) },
