@@ -88,11 +88,12 @@ const AGENT_CSS = `
 .cbl-agent .works-with b { color:#B0B0B0; font-weight:600; }
 
 .cbl-agent .setup { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:480px; margin-top:12px; }
-.cbl-agent .setup a { display:flex; align-items:center; justify-content:space-between; gap:4px; min-height:54px;
+.cbl-agent .setup a { display:flex; align-items:center; gap:9px; min-height:54px;
   padding:10px 16px; border-radius:12px; color:#fff; background:#181818; border:1px solid #444; font-size:16px; font-weight:600; }
-.cbl-agent .setup a span { color:#DDB15F; }
+.cbl-agent .setup a img { flex:none; width:24px; height:24px; object-fit:contain; }
+.cbl-agent .setup a span { margin-left:auto; color:#DDB15F; }
 .cbl-agent .setup a:hover,.cbl-agent .setup a:focus-visible { background:#302516; border-color:#DDB15F; }
-@media (max-width:420px) { .cbl-agent .setup a { font-size:14px; padding:10px; } }
+@media (max-width:540px) { .cbl-agent .setup { grid-template-columns:1fr; } }
 
 /* example conversation */
 .cbl-agent .chat {
@@ -268,7 +269,7 @@ export function AgentConnect() {
             <h2 style={{ marginTop: 24, fontSize: 18, fontWeight: 700 }}>Choose your assistant</h2>
             <div className="setup">
               <a href={claude} target="_blank" rel="noopener noreferrer" onClick={() => setHint('Confirm the prefilled details in Claude. If you just signed in, open Claude here again.')}>
-                Open Claude <span aria-hidden>↗</span>
+                <img src="/brands/claude.png" alt="" /> Open Claude <span aria-hidden>↗</span>
               </a>
               <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer" onClick={event => {
                 if (!navigator.clipboard?.writeText) {
@@ -280,8 +281,9 @@ export function AgentConnect() {
                   () => setHint('Address copied. In Plugins, choose + → Add custom MCP server, paste the address and select OAuth.'),
                   () => setHint('Copy this address into ChatGPT Plugins manually. ' + AGENT_CONNECT_URL),
                 );
-              }}>Copy &amp; open ChatGPT <span aria-hidden>↗</span></a>
-              <a href={help + '?app=claude-code'}>Claude Code <span aria-hidden>→</span></a>
+              }}>
+                <img src="/brands/chatgpt.png" alt="" /> Copy &amp; open ChatGPT <span aria-hidden>↗</span></a>
+              <a href={help + '?app=claude-code'}><img src="/brands/claude.png" alt="" /> Claude Code <span aria-hidden>→</span></a>
               <a href={help + '?app=other'}>Another app <span aria-hidden>→</span></a>
             </div>
             <p role="status" className="works-with" style={{ overflowWrap: 'anywhere', color: '#bbb' }}>{hint}</p>
