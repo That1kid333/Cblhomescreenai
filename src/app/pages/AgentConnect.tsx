@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import {
   AGENT_CONNECT_FAQ,
   AGENT_CONNECT_URL,
-  COMING_SOON,
+  TEAM_TOOLS,
   DRIVER_CAPABILITIES,
   RIDER_CAPABILITIES,
   SAFETY_POINTS,
@@ -23,7 +23,7 @@ import { APP_URL } from '../lib/constants';
  *
  * Legal framing, always: CBL is private-membership SOFTWARE. Riders book THEIR
  * chosen independent driver. Never "rideshare", never "CBL driver".
- * "Coming soon" items are labelled as such and must never be written as working.
+ * Keep the public capabilities aligned with the current member permissions.
  *
  * No em-dashes or en-dashes anywhere in this file. Commas, periods, parentheses.
  */
@@ -151,7 +151,7 @@ const AGENT_CSS = `
 .cbl-agent .safe h3 { font-family:${DISPLAY}; font-weight:900; font-size:19px; line-height:1.1; text-transform:uppercase; letter-spacing:-.005em; }
 .cbl-agent .safe p { margin:8px 0 0; color:#B0B0B0; font-size:14.5px; line-height:1.5; }
 
-/* ── coming soon ── */
+/* Team capabilities */
 .cbl-agent .soon {
   border:1px dashed #5a4620; border-radius:18px; padding:28px; background:rgba(201,151,66,.05);
   display:grid; grid-template-columns:.8fr 1.2fr; gap:32px; align-items:center;
@@ -257,7 +257,7 @@ export function AgentConnect() {
       <section className="hero">
         <div className="wrap grid">
           <div>
-            <div className="eyebrow">for riders and drivers</div>
+            <div className="eyebrow">for riders, drivers, concierges and partners</div>
             <h1 className="hero-title">
               Agent
               <br />
@@ -347,7 +347,7 @@ export function AgentConnect() {
           </h2>
           <p className="section-lede">
             City Bucket List is private-membership software. Riders book with their own chosen
-            independent driver, and your agent works the same way.
+            independent driver. Select additional tools when connecting to review requests and set card limits.
           </p>
           <div className="caps">
             <div className="cap">
@@ -407,15 +407,14 @@ export function AgentConnect() {
         <div className="wrap">
           <div className="soon">
             <div>
-              <span className="tag">Coming soon</span>
-              <h3>Not live yet</h3>
-              <p>These do not work through Agent Connect today. We will say so here when they do.</p>
+              <span className="tag">For teams</span>
+              <h3>Concierges and partners</h3>
+              <p>Connect an active account and select additional tools. Approve changes inside CityBucketList.</p>
             </div>
             <ul>
-              {COMING_SOON.map((c) => (
+              {TEAM_TOOLS.map((c) => (
                 <li key={c}>
                   {c}
-                  <span>Coming soon</span>
                 </li>
               ))}
             </ul>

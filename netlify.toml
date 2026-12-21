@@ -237,6 +237,11 @@
   status = 200
 
 [[redirects]]
+  from = "/agents"
+  to = "/agent-connect"
+  status = 301
+
+[[redirects]]
   from = "/agent-connect"
   to = "/index.html"
   status = 200
