@@ -17,7 +17,7 @@ import { FAQ_DATA } from '../../shared/faq.ts';
 import {
   AGENT_CONNECT_FAQ,
   AGENT_CONNECT_URL,
-  COMING_SOON,
+  TEAM_TOOLS,
   DRIVER_CAPABILITIES,
   RIDER_CAPABILITIES,
   SAFETY_POINTS,
@@ -360,7 +360,7 @@ const STATIC_PAGES: Record<string, StaticPage> = {
     eyebrow: 'agent connect · works with claude and chatgpt',
     h1: 'Agent Connect: use CityBucketList by just asking',
     sub: 'Connect your own AI assistant to your CityBucketList account',
-    body: `<p>Agent Connect lets members connect their own AI assistant (Claude, ChatGPT, or other compatible apps) to their CityBucketList account and use CBL by just asking. ${SAAS_NOTE} Riders book with their own chosen independent driver.</p><h2>How to connect</h2><p>Choose your assistant at https://app.citybucketlist.com/agent-connect or in Settings under Agent Connect. Follow the steps for your app, then sign in to CityBucketList and select Allow. You can disconnect in Settings at any time.</p><p>Server URL <code>${esc(AGENT_CONNECT_URL)}</code></p><h2>What agents can do for riders today</h2><ul>${RIDER_CAPABILITIES.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><h2>What agents can do for drivers today</h2><ul>${DRIVER_CAPABILITIES.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><h2>Coming soon</h2><p>Not live yet:</p><ul>${COMING_SOON.map((c) => `<li>${esc(c)} (coming soon)</li>`).join('')}</ul><h2>Safety</h2><ul>${SAFETY_POINTS.map((s) => `<li><strong>${esc(s.title)}.</strong> ${esc(s.text)}</li>`).join('')}</ul><h2>Agent Connect FAQ</h2>${AGENT_CONNECT_FAQ.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join('')}`,
+    body: `<p>Agent Connect lets members connect their own AI assistant (Claude, ChatGPT, or other compatible apps) to their CityBucketList account and use CBL by just asking. ${SAAS_NOTE} Riders book with their own chosen independent driver.</p><h2>How to connect</h2><p>Choose your assistant at https://app.citybucketlist.com/agent-connect or in Settings under Agent Connect. Follow the steps for your app, then sign in to CityBucketList and select Allow. You can disconnect in Settings at any time.</p><p>Server URL <code>${esc(AGENT_CONNECT_URL)}</code></p><h2>What agents can do for riders today</h2><ul>${RIDER_CAPABILITIES.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><h2>What agents can do for drivers today</h2><ul>${DRIVER_CAPABILITIES.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><h2>Concierges and partners</h2><p>Choose additional tools when connecting.</p><ul>${TEAM_TOOLS.map((c) => `<li>${esc(c)}</li>`).join('')}</ul><h2>Safety</h2><ul>${SAFETY_POINTS.map((s) => `<li><strong>${esc(s.title)}.</strong> ${esc(s.text)}</li>`).join('')}</ul><h2>Agent Connect FAQ</h2>${AGENT_CONNECT_FAQ.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join('')}`,
   },
   '/arcade': {
     title: 'Arcade: Free Games | City Bucket List',

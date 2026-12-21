@@ -12,8 +12,7 @@
  * Wording rules (same as shared/faq.ts): City Bucket List is a private membership
  * software platform, drivers are independent drivers, and riders book THEIR chosen
  * driver. Nothing here may describe CBL as a transportation provider or a rideshare
- * company. Keep to what Agent Connect does today; anything else lives in COMING_SOON
- * and must stay labelled as coming soon. No em-dashes or en-dashes.
+ * company. Keep to what Agent Connect does today; keep the lists current. No em-dashes or en-dashes.
  */
 
 export const AGENT_CONNECT_URL = 'https://app.citybucketlist.com/mcp';
@@ -22,21 +21,26 @@ export const RIDER_CAPABILITIES: string[] = [
   'Check your upcoming and past rides, and their status',
   'See the drivers you are connected to',
   'Get the exact price from your driver for a trip, priced by CityBucketList’s servers',
-  'Book a ride with your preferred driver, paying in person, only after you confirm',
+  'Book a ride with your preferred driver, paying in person, after you confirm',
   'Cancel a ride that has no card payment on it',
-  'Check your reward points',
+  'Check reward points, credits and receipts',
+  'Price return trips, reschedule eligible rides or build an itinerary',
+  'Review a saved-card hold and choose your card in CityBucketList',
 ];
 
 export const DRIVER_CAPABILITIES: string[] = [
   'See today’s schedule and your upcoming rides',
   'See pending ride requests',
-  'Get an earnings summary',
+  'Check earnings, ratings and referral rewards',
+  'Review an acceptance, decline, transfer or status update',
+  'Set availability and review an instant payout',
 ];
 
-export const COMING_SOON: string[] = [
-  'Booking with card payment',
-  'Drivers accepting or declining rides through their agent',
-  'Concierge and partner tools',
+export const TEAM_TOOLS: string[] = [
+  'Concierges can check guest bookings, approved drivers, residents and commissions.',
+  'Request a trip for an existing guest or plan an itinerary for a linked guest.',
+  'Partners can review orders, menu changes, delivery requests and audience totals.',
+  'Transportation partners can review dispatch requests and assign drivers.',
 ];
 
 export const SAFETY_POINTS: { title: string; text: string }[] = [
@@ -53,8 +57,8 @@ export const SAFETY_POINTS: { title: string; text: string }[] = [
     text: 'Your assistant is instructed to ask before booking and must send a confirmation with each request.',
   },
   {
-    title: 'No cards, banks or account changes',
-    text: 'Agents can never add a card or bank account, and they can never change your account.',
+    title: 'You control payments',
+    text: 'Choose per-ride and daily limits. Only you can select a saved card or approve a payout. Your assistant cannot add cards or change bank details.',
   },
   {
     title: 'Disconnect any time',
@@ -75,7 +79,7 @@ export const AGENT_CONNECT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'How do I connect my AI assistant?',
     answer:
-      'Choose your assistant at https://app.citybucketlist.com/agent-connect or in Settings under Agent Connect. Follow the steps for your app, then sign in to CityBucketList and select Allow. You can disconnect in Settings at any time.',
+      'Choose your assistant at https://app.citybucketlist.com/agent-connect or in Settings under Agent Connect. Sign in to CityBucketList and select Allow. For expanded access, select additional tools before approval. Reconnect to change permissions. You can disconnect in Settings at any time.',
   },
   {
     question: 'What can an agent do for a rider today?',
@@ -85,17 +89,21 @@ export const AGENT_CONNECT_FAQ: { question: string; answer: string }[] = [
   {
     question: 'What can an agent do for a driver today?',
     answer:
-      'An agent can show today’s schedule and upcoming rides, show pending ride requests, and give an earnings summary. Accepting or declining rides through an agent is coming soon.',
+      'An agent can show today’s schedule and upcoming rides, show pending ride requests, and give an earnings summary. With additional tools enabled, your assistant can prepare ride decisions for you to review in CityBucketList.',
   },
   {
     question: 'Can an agent book a ride without asking me?',
     answer:
-      'CityBucketList requires the assistant to confirm that you agreed. There is no separate in-app approval. Today it books with your preferred driver and you pay in person. Booking with card payment is coming soon.',
+      'For in-person payment, your assistant must confirm you agreed. For a saved card, you must also choose the card and approve the exact hold in CityBucketList. Card requests start disabled. Set both limits when connecting to enable them.',
   },
   {
     question: 'Can an agent see my card or change my account?',
     answer:
-      'No. Agents can never add cards or bank accounts and can never change your account. They only see your own CityBucketList account, and every action an agent takes is logged.',
+      'Your assistant cannot see card details or change bank accounts or passwords. Review requests expire in five minutes.',
+  },
+  {
+    question: 'Can I try Agent Connect before I sign in?',
+    answer: 'Yes. Add https://app.citybucketlist.com/mcp/public to a compatible assistant without authentication to estimate a fare from miles and minutes or find public listings by city. Sign in through the member connector for private trips and booking.',
   },
   {
     question: 'How do I disconnect an agent?',
