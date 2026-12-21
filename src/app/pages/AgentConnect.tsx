@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   AGENT_CONNECT_FAQ,
+  AGENT_CONNECT_URL,
   COMING_SOON,
   DRIVER_CAPABILITIES,
   RIDER_CAPABILITIES,
@@ -243,6 +245,9 @@ const EXAMPLES: { who: string; q: string; note: string }[] = [
 ];
 
 export function AgentConnect() {
+  const [hint, setHint] = useState('Choose an app to start. You’ll review access on CityBucketList.');
+  const help = APP_URL + '/agent-connect';
+  const claude = 'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=CityBucketList&connectorUrl=' + encodeURIComponent(AGENT_CONNECT_URL);
   return (
     <main className="cbl-agent">
       <style>{AGENT_CSS}</style>
@@ -262,16 +267,25 @@ export function AgentConnect() {
             </p>
             <h2 style={{ marginTop: 24, fontSize: 18, fontWeight: 700 }}>Choose your assistant</h2>
             <div className="setup">
-              {[
-                ['chatgpt', 'ChatGPT'], ['claude', 'Claude'],
-                ['claude-code', 'Claude Code'], ['other', 'Another app'],
-              ].map(([key, name]) => (
-                <a key={key} href={APP_URL + '/agent-connect?app=' + key}>
-                  {name} <span aria-hidden="true">→</span>
-                </a>
-              ))}
+              <a href={claude} target="_blank" rel="noopener noreferrer" onClick={() => setHint('Confirm the prefilled details in Claude. If you just signed in, open Claude here again.')}>
+                Open Claude <span aria-hidden>↗</span>
+              </a>
+              <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer" onClick={event => {
+                if (!navigator.clipboard?.writeText) {
+                  event.preventDefault();
+                  window.location.assign(help + '?app=chatgpt');
+                  return;
+                }
+                navigator.clipboard.writeText(AGENT_CONNECT_URL).then(
+                  () => setHint('Address copied. In Plugins, choose + → Add custom MCP server, paste the address and select OAuth.'),
+                  () => setHint('Copy this address into ChatGPT Plugins manually. ' + AGENT_CONNECT_URL),
+                );
+              }}>Copy &amp; open ChatGPT <span aria-hidden>↗</span></a>
+              <a href={help + '?app=claude-code'}>Claude Code <span aria-hidden>→</span></a>
+              <a href={help + '?app=other'}>Another app <span aria-hidden>→</span></a>
             </div>
-            <p className="works-with">We’ll walk you through setup. You decide whether to allow access.</p>
+            <p role="status" className="works-with" style={{ overflowWrap: 'anywhere', color: '#bbb' }}>{hint}</p>
+            <a style={{ color: '#DDB15F', display: 'inline-block', padding: '12px 0' }} href={help}>Need help connecting?</a>
           </div>
 
           <div>
