@@ -1063,13 +1063,11 @@ export function Home() {
               Use CBL <span className="it">by just asking</span>
             </h2>
             <p className="section-lede">
-              Connect your own AI assistant, Claude, ChatGPT or any app that supports MCP custom
-              connectors, to your CityBucketList account. Check a ride, get your driver&rsquo;s
-              price, or see today&rsquo;s schedule. You approve every connection, and nothing books
-              without your yes.
+              Ask ChatGPT or Claude about your next ride, your driver’s price or today’s schedule.
+              Choose your assistant and follow the steps to connect your account.
             </p>
             <Link className="btn-primary" to="/agent-connect">
-              See Agent Connect →
+              Choose your assistant →
             </Link>
           </div>
           <div>
@@ -1084,9 +1082,7 @@ export function Home() {
                 <small>drivers</small>&ldquo;What&rsquo;s on my schedule today?&rdquo;
               </div>
             </div>
-            <p className="agent-url">
-              Connection URL: <b>app.citybucketlist.com/mcp</b>
-            </p>
+
           </div>
         </div>
       </section>

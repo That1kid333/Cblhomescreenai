@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   AGENT_CONNECT_FAQ,
-  AGENT_CONNECT_URL,
   COMING_SOON,
   DRIVER_CAPABILITIES,
   RIDER_CAPABILITIES,
@@ -87,28 +85,12 @@ const AGENT_CSS = `
 .cbl-agent .works-with { margin-top:14px; font-size:13px; color:#8A8A8A; }
 .cbl-agent .works-with b { color:#B0B0B0; font-weight:600; }
 
-/* connection URL box */
-.cbl-agent .url-label { margin-top:26px; font-family:${MONO}; font-size:12px; letter-spacing:.14em; color:#C99742; text-transform:uppercase; }
-.cbl-agent .url-box {
-  margin-top:10px; display:flex; align-items:stretch; max-width:560px;
-  background:#000; border:1px solid #3a2f17; border-radius:14px; overflow:hidden;
-}
-.cbl-agent .url-box code {
-  flex:1; min-width:0; padding:15px 16px; font-family:${MONO}; font-size:15px; color:#fff;
-  overflow-x:auto; white-space:nowrap; display:flex; align-items:center;
-}
-.cbl-agent .copy-btn {
-  flex:none; display:inline-flex; align-items:center; gap:8px; cursor:pointer;
-  background:#C99742; color:#000; border:0; padding:0 22px; min-height:52px;
-  font-family:${BODY}; font-weight:800; font-size:13px; letter-spacing:.08em; text-transform:uppercase;
-  transition:background .2s;
-}
-.cbl-agent .copy-btn:hover { background:#DDB15F; }
-.cbl-agent .copy-btn:focus-visible { outline:2px solid #FDB913; outline-offset:-4px; }
-.cbl-agent .copy-btn.done { background:#FDB913; }
-.cbl-agent .copy-btn svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.cbl-agent .url-help { margin-top:12px; font-size:13px; color:#8A8A8A; max-width:560px; line-height:1.5; }
-.cbl-agent .url-help b { color:#B0B0B0; font-weight:600; }
+.cbl-agent .setup { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:480px; margin-top:12px; }
+.cbl-agent .setup a { display:flex; align-items:center; justify-content:space-between; gap:4px; min-height:54px;
+  padding:10px 16px; border-radius:12px; color:#fff; background:#181818; border:1px solid #444; font-size:16px; font-weight:600; }
+.cbl-agent .setup a span { color:#DDB15F; }
+.cbl-agent .setup a:hover,.cbl-agent .setup a:focus-visible { background:#302516; border-color:#DDB15F; }
+@media (max-width:420px) { .cbl-agent .setup a { font-size:14px; padding:10px; } }
 
 /* example conversation */
 .cbl-agent .chat {
@@ -140,28 +122,6 @@ const AGENT_CSS = `
   text-transform:uppercase; quotes:'\\201C' '\\201D'; color:#fff;
 }
 .cbl-agent .ask p { margin:0; color:#B0B0B0; font-size:14.5px; line-height:1.5; }
-
-/* ── steps ── */
-.cbl-agent .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:8px; }
-.cbl-agent .step {
-  background:#141414; border:1px solid #262626; border-radius:18px; padding:26px 24px 24px;
-  display:flex; flex-direction:column; gap:12px; min-height:230px;
-}
-.cbl-agent .step .n { font-family:${MONO}; font-size:12px; letter-spacing:.18em; color:#C99742; }
-.cbl-agent .step h3 { font-family:${DISPLAY}; font-weight:900; font-size:26px; line-height:1; text-transform:uppercase; letter-spacing:-.01em; }
-.cbl-agent .step p { margin:0; color:#B0B0B0; font-size:15px; line-height:1.5; }
-.cbl-agent .step em { font-style:normal; color:#fff; font-weight:600; }
-.cbl-agent .step .ic {
-  width:52px; height:52px; border-radius:50%; border:2px solid #C99742;
-  display:grid; place-items:center; margin-bottom:4px;
-}
-.cbl-agent .step .ic svg { width:26px; height:26px; stroke:#fff; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.cbl-agent .step .mini-url {
-  margin-top:auto; font-family:${MONO}; font-size:12.5px; color:#C99742; background:#000;
-  border:1px solid #3a2f17; border-radius:10px; padding:9px 12px; overflow-wrap:anywhere;
-}
-.cbl-agent .after-steps { margin-top:20px; font-size:14px; color:#B0B0B0; }
-.cbl-agent .after-steps b { color:#fff; font-weight:600; }
 
 /* ── capabilities ── */
 .cbl-agent .caps { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; }
@@ -244,9 +204,7 @@ const AGENT_CSS = `
   .cbl-agent .hero { padding-top:36px; }
   .cbl-agent .hero .grid { grid-template-columns:1fr; gap:32px; }
   .cbl-agent .asks,
-  .cbl-agent .steps,
   .cbl-agent .safety { grid-template-columns:1fr; }
-  .cbl-agent .step { min-height:0; }
   .cbl-agent .caps { grid-template-columns:1fr; }
   .cbl-agent .soon { grid-template-columns:1fr; gap:20px; }
   .cbl-agent .faq { grid-template-columns:1fr; }
@@ -258,9 +216,6 @@ const AGENT_CSS = `
   .cbl-agent .hero,
   .cbl-agent section.band,
   .cbl-agent .cta-band { padding-left:16px; padding-right:16px; }
-  .cbl-agent .url-box { flex-direction:column; }
-  .cbl-agent .url-box code { font-size:14px; }
-  .cbl-agent .copy-btn { justify-content:center; padding:0 22px; }
   .cbl-agent .ask q { font-size:22px; }
   .cbl-agent .cap { padding:24px 20px 22px; }
   .cbl-agent .soon { padding:22px 18px; }
@@ -287,67 +242,6 @@ const EXAMPLES: { who: string; q: string; note: string }[] = [
   },
 ];
 
-function CopyUrl() {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(AGENT_CONNECT_URL);
-    } catch {
-      // Older browsers and non-secure contexts: select-and-copy fallback.
-      const ta = document.createElement('textarea');
-      ta.value = AGENT_CONNECT_URL;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-      } finally {
-        document.body.removeChild(ta);
-      }
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2200);
-  }
-
-  return (
-    <>
-      <div className="url-label" id="agent-url-label">
-        Your connection URL
-      </div>
-      <div className="url-box">
-        <code aria-labelledby="agent-url-label">{AGENT_CONNECT_URL}</code>
-        <button type="button" className={`copy-btn${copied ? ' done' : ''}`} onClick={copy}>
-          {copied ? (
-            <>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-              Copied
-            </>
-          ) : (
-            <>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="9" y="9" width="11" height="11" rx="2" />
-                <path d="M5 15V6a2 2 0 0 1 2-2h9" />
-              </svg>
-              Copy URL
-            </>
-          )}
-        </button>
-      </div>
-      <span role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
-        {copied ? 'Connection URL copied to clipboard' : ''}
-      </span>
-      <p className="url-help">
-        <b>Where do I get it in the app?</b> Settings, then Agent Connect. Same URL, one tap to copy.
-      </p>
-    </>
-  );
-}
-
 export function AgentConnect() {
   return (
     <main className="cbl-agent">
@@ -357,21 +251,27 @@ export function AgentConnect() {
       <section className="hero">
         <div className="wrap grid">
           <div>
-            <div className="eyebrow">new · works with claude and chatgpt</div>
+            <div className="eyebrow">for riders and drivers</div>
             <h1 className="hero-title">
               Agent
               <br />
               <span className="gold">Connect</span>
             </h1>
             <p className="lede">
-              Connect your own AI assistant to your CityBucketList account and use CBL{' '}
-              <b>by just asking.</b> Check a ride, get your driver&rsquo;s price, or see today&rsquo;s
-              schedule in one sentence.
+              Ask about your next ride, get your driver’s price or check today’s schedule right in your AI assistant.
             </p>
-            <CopyUrl />
-            <p className="works-with">
-              <b>Works with Claude, ChatGPT,</b> or any app that supports MCP custom connectors.
-            </p>
+            <h2 style={{ marginTop: 24, fontSize: 18, fontWeight: 700 }}>Choose your assistant</h2>
+            <div className="setup">
+              {[
+                ['chatgpt', 'ChatGPT'], ['claude', 'Claude'],
+                ['claude-code', 'Claude Code'], ['other', 'Another app'],
+              ].map(([key, name]) => (
+                <a key={key} href={APP_URL + '/agent-connect?app=' + key}>
+                  {name} <span aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
+            <p className="works-with">We’ll walk you through setup. You decide whether to allow access.</p>
           </div>
 
           <div>
@@ -391,7 +291,7 @@ export function AgentConnect() {
               </div>
               <div className="bubble you">Yes, book it.</div>
               <div className="bubble ai">Done. Your driver has the request. Ask me any time how it is going.</div>
-              <p className="chat-foot">Nothing is booked until you say yes.</p>
+              <p className="chat-foot">Your assistant is instructed to ask before booking.</p>
             </div>
           </div>
         </div>
@@ -420,65 +320,7 @@ export function AgentConnect() {
         </div>
       </section>
 
-      {/* ── How to connect ── */}
-      <section className="band">
-        <div className="wrap">
-          <div className="section-eyebrow">three steps</div>
-          <h2 className="section-h2">
-            Copy. Add. <span className="it">Approve.</span>
-          </h2>
-          <p className="section-lede">
-            You need a CityBucketList account and an AI app that supports MCP custom connectors.
-          </p>
-          <div className="steps">
-            <div className="step">
-              <div className="ic">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="9" y="9" width="11" height="11" rx="2" />
-                  <path d="M5 15V6a2 2 0 0 1 2-2h9" />
-                </svg>
-              </div>
-              <div className="n">STEP 1</div>
-              <h3>Copy the URL</h3>
-              <p>
-                In the CityBucketList app, go to <em>Settings, then Agent Connect</em> and copy the
-                connection URL.
-              </p>
-              <div className="mini-url">{AGENT_CONNECT_URL}</div>
-            </div>
-            <div className="step">
-              <div className="ic">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
-                  <path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1" />
-                </svg>
-              </div>
-              <div className="n">STEP 2</div>
-              <h3>Add it to your AI</h3>
-              <p>
-                In Claude, ChatGPT, or any app that supports MCP custom connectors, add the URL as a{' '}
-                <em>custom connector.</em>
-              </p>
-            </div>
-            <div className="step">
-              <div className="ic">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" />
-                  <path d="M9 12l2 2 4-4" />
-                </svg>
-              </div>
-              <div className="n">STEP 3</div>
-              <h3>Approve it</h3>
-              <p>
-                Approve the connection on the <em>CityBucketList sign-in screen.</em> Then ask away.
-              </p>
-            </div>
-          </div>
-          <p className="after-steps">
-            Changed your mind? <b>Disconnect any time</b> from Settings, then Agent Connect.
-          </p>
-        </div>
-      </section>
+
 
       {/* ── Riders and drivers ── */}
       <section className="band">
@@ -591,8 +433,8 @@ export function AgentConnect() {
               Ready to <span className="gold">just ask?</span>
             </h2>
             <div className="cta-actions">
-              <a className="btn-primary" href={APP_URL} target="_blank" rel="noopener noreferrer">
-                Open CityBucketList
+              <a className="btn-primary" href={APP_URL + '/agent-connect'} target="_blank" rel="noopener noreferrer">
+                Choose your assistant
               </a>
               <Link className="btn-ghost" to="/app">
                 Get the app →
