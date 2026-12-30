@@ -74,6 +74,37 @@ export type MemberSignUpInput = {
   source?: string;
 };
 
+// Signed-out referral lookups go through the public get_referrer_by_code RPC, never the
+// riders/drivers tables: the riders table is no longer readable signed out (the app's
+// 20261230130000_riders_public_lookup_only.sql migration), and the RPC returns at most one
+// matching row without exposing email or phone.
+export type ReferrerLookup = {
+  referrer_type: 'driver' | 'rider';
+  driver_id: number | null;
+  rider_id: string | null;
+  display_name: string | null;
+  photo: string | null;
+  canonical_code: string | null;
+};
+
+export async function lookupReferrerByCode(code: string | null | undefined): Promise<ReferrerLookup | null> {
+  const ref = code?.trim();
+  if (!ref) return null;
+  try {
+    const { data, error } = await authClient.rpc('get_referrer_by_code', { p_code: ref });
+    if (error) {
+      console.warn('[Referral] get_referrer_by_code failed:', error.message);
+      return null;
+    }
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row || (row.referrer_type !== 'driver' && row.referrer_type !== 'rider')) return null;
+    return row as ReferrerLookup;
+  } catch (e) {
+    console.warn('[Referral] get_referrer_by_code threw:', e);
+    return null;
+  }
+}
+
 const ALREADY_SIGNED_IN_ERROR =
   'That email already has an account. Enter your password to sign in, or use "Forgot password" in the app.';
 
@@ -89,26 +120,13 @@ export async function signUpMember(input: MemberSignUpInput): Promise<{ error: s
   })();
 
   if (refCode) {
-    const { data: driverData } = await authClient
-      .from('drivers')
-      .select('id')
-      .ilike('referral_code', refCode)
-      .maybeSingle();
-
-    if (driverData) {
-      referralDriverId = driverData.id;
+    const referrer = await lookupReferrerByCode(refCode);
+    if (referrer?.referrer_type === 'driver' && referrer.driver_id != null) {
+      referralDriverId = Number(referrer.driver_id);
       referrerType = 'driver';
-    } else {
-      const { data: riderData } = await authClient
-        .from('riders')
-        .select('id')
-        .ilike('referral_code', refCode)
-        .maybeSingle();
-
-      if (riderData) {
-        referralRiderId = riderData.id;
-        referrerType = 'rider';
-      }
+    } else if (referrer?.referrer_type === 'rider' && referrer.rider_id) {
+      referralRiderId = referrer.rider_id;
+      referrerType = 'rider';
     }
   }
 

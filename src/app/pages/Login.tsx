@@ -22,7 +22,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { APP_URL } from '../lib/constants';
 import { useAuth, firstNameOf } from '../lib/auth';
-import { signUpMember, authClient } from '../lib/supabase/authClient';
+import { signUpMember, authClient, lookupReferrerByCode } from '../lib/supabase/authClient';
 import { captureRefFromUrl } from '../lib/referral';
 import { trackEvent } from '../lib/analytics';
 
@@ -317,29 +317,14 @@ export function Login() {
 
     let cancelled = false;
     async function loadReferrer() {
-      const { data: d } = await authClient
-        .from('drivers')
-        .select('name, photo')
-        .ilike('referral_code', refCode!)
-        .maybeSingle();
-
-      if (cancelled) return;
-      if (d) {
-        setReferrer({ name: d.name, photo: d.photo, type: 'driver' });
+      const row = await lookupReferrerByCode(refCode);
+      if (cancelled || !row) return;
+      if (row.referrer_type === 'driver' && row.driver_id != null) {
+        setReferrer({ name: row.display_name || 'Driver', photo: row.photo, type: 'driver' });
         // Auto open sign up tab if arriving via referral link
         setSigninOpen(false);
-        return;
-      }
-
-      const { data: r } = await authClient
-        .from('riders')
-        .select('name, photo')
-        .ilike('referral_code', refCode!)
-        .maybeSingle();
-
-      if (cancelled) return;
-      if (r) {
-        setReferrer({ name: r.name || 'Fellow Rider', photo: r.photo, type: 'rider' });
+      } else if (row.referrer_type === 'rider' && row.rider_id) {
+        setReferrer({ name: row.display_name || 'Fellow Rider', photo: row.photo, type: 'rider' });
         setSigninOpen(false);
       }
     }
