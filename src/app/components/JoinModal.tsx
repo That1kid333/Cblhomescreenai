@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { APP_URL } from '../lib/constants';
-import { signUpMember, authClient } from '../lib/supabase/authClient';
+import { signUpMember, authClient, lookupReferrerByCode } from '../lib/supabase/authClient';
 import { useAuth, firstNameOf } from '../lib/auth';
 import { captureRefFromUrl } from '../lib/referral';
 import { trackEvent } from '../lib/analytics';
@@ -152,27 +152,12 @@ export function JoinModal({ open, onClose, source = 'site' }: JoinModalProps) {
 
     let cancelled = false;
     async function loadReferrer() {
-      const { data: d } = await authClient
-        .from('drivers')
-        .select('name, photo')
-        .ilike('referral_code', refCode!)
-        .maybeSingle();
-
-      if (cancelled) return;
-      if (d) {
-        setReferrer({ name: d.name, photo: d.photo, type: 'driver' });
-        return;
-      }
-
-      const { data: r } = await authClient
-        .from('riders')
-        .select('name, photo')
-        .ilike('referral_code', refCode!)
-        .maybeSingle();
-
-      if (cancelled) return;
-      if (r) {
-        setReferrer({ name: r.name || 'Fellow Rider', photo: r.photo, type: 'rider' });
+      const row = await lookupReferrerByCode(refCode);
+      if (cancelled || !row) return;
+      if (row.referrer_type === 'driver' && row.driver_id != null) {
+        setReferrer({ name: row.display_name || 'Driver', photo: row.photo, type: 'driver' });
+      } else if (row.referrer_type === 'rider' && row.rider_id) {
+        setReferrer({ name: row.display_name || 'Fellow Rider', photo: row.photo, type: 'rider' });
       }
     }
     loadReferrer();
