@@ -5,6 +5,7 @@ import { signUpMember, authClient, lookupReferrerByCode } from '../lib/supabase/
 import { useAuth, firstNameOf } from '../lib/auth';
 import { captureRefFromUrl } from '../lib/referral';
 import { trackEvent } from '../lib/analytics';
+import { TurnstileCheck, useBotCheck } from './TurnstileCheck';
 
 /**
  * JoinModal — real member sign-up, right on the site.
@@ -133,6 +134,9 @@ export function JoinModal({ open, onClose, source = 'site' }: JoinModalProps) {
   const [siStatus, setSiStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [siError, setSiError] = useState('');
 
+  const joinCheck = useBotCheck();
+  const signInCheck = useBotCheck();
+
   const [referrer, setReferrer] = useState<{ name: string; photo: string | null; type: 'driver' | 'rider' } | null>(null);
 
   // Wraps the dialog panel. Read by the Tab handler below to cycle focus inside
@@ -214,8 +218,9 @@ export function JoinModal({ open, onClose, source = 'site' }: JoinModalProps) {
     if (siStatus === 'loading') return;
     setSiStatus('loading');
     setSiError('');
-    const { error } = await signIn(siEmail.trim(), siPassword);
+    const { error } = await signIn(siEmail.trim(), siPassword, signInCheck.token);
     if (error) {
+      signInCheck.reset();
       setSiStatus('error');
       setSiError(error);
     } else {
@@ -232,6 +237,7 @@ export function JoinModal({ open, onClose, source = 'site' }: JoinModalProps) {
       setStatus('success');
       return;
     }
+    if (!joinCheck.token) return; // the button is off until the check passes
     setStatus('loading');
     setErrorMessage('');
     const { error } = await signUpMember({
@@ -241,8 +247,10 @@ export function JoinModal({ open, onClose, source = 'site' }: JoinModalProps) {
       password,
       smsOptIn: Boolean(phone.trim() && smsConsent),
       source,
+      captchaToken: joinCheck.token,
     });
     if (error) {
+      joinCheck.reset();
       setStatus('error');
       setErrorMessage(error);
     } else {
@@ -318,6 +326,7 @@ export function JoinModal({ open, onClose, source = 'site' }: JoinModalProps) {
                   required
                 />
               </div>
+              <TurnstileCheck key="signin" {...signInCheck.props} />
               <button type="submit" className="submit" disabled={siStatus === 'loading'}>
                 {siStatus === 'loading' ? 'Signing in…' : 'Sign In'}
               </button>
@@ -437,7 +446,8 @@ export function JoinModal({ open, onClose, source = 'site' }: JoinModalProps) {
                 />
               </div>
 
-              <button type="submit" className="submit" disabled={status === 'loading'}>
+              <TurnstileCheck key="join" required {...joinCheck.props} />
+              <button type="submit" className="submit" disabled={status === 'loading' || !joinCheck.token}>
                 {status === 'loading' ? 'Creating account…' : 'Create My Free Account'}
               </button>
               {accessNote}

@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { authClient } from '../lib/supabase/authClient';
+import { authClient, friendlyAuthError } from '../lib/supabase/authClient';
+import { TurnstileCheck, useBotCheck } from '../components/TurnstileCheck';
 import {
   studioIsAdmin,
   getStudioPosts,
@@ -335,14 +336,22 @@ function SignIn() {
   const [pw, setPw] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const check = useBotCheck();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
     setBusy(true);
-    const { error } = await authClient.auth.signInWithPassword({ email: email.trim(), password: pw });
+    const { error } = await authClient.auth.signInWithPassword({
+      email: email.trim(),
+      password: pw,
+      options: { captchaToken: check.token ?? undefined },
+    });
     setBusy(false);
-    if (error) setErr(error.message);
+    if (error) {
+      check.reset();
+      setErr(friendlyAuthError(error.message));
+    }
     // On success, onAuthStateChange re-runs the access check automatically.
   }
 
@@ -361,6 +370,7 @@ function SignIn() {
           <label htmlFor="st-pw">Password</label>
           <input id="st-pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required />
         </div>
+        <TurnstileCheck {...check.props} />
         <button className="btn btn-gold" type="submit" disabled={busy} style={{ width: '100%', marginTop: 6 }}>
           {busy ? 'Signing in…' : 'Sign in →'}
         </button>

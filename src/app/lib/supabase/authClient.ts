@@ -65,6 +65,8 @@ export type MyDriverProfile = {
 // not just a lead-capture record. Uses `authClient` (this site's persisted
 // session) so the visitor is also immediately signed in here.
 export type MemberSignUpInput = {
+  /** From TurnstileCheck. */
+  captchaToken?: string | null;
   name: string;
   email: string;
   phone: string;
@@ -105,11 +107,19 @@ export async function lookupReferrerByCode(code: string | null | undefined): Pro
   }
 }
 
+/** Supabase's CAPTCHA refusals are written for developers; say what to do instead. */
+export function friendlyAuthError(message: string): string {
+  return /captcha/i.test(message)
+    ? 'Please wait for the quick check above the button to finish, then try again.'
+    : message;
+}
+
 const ALREADY_SIGNED_IN_ERROR =
   'That email already has an account. Enter your password to sign in, or use "Forgot password" in the app.';
 
 export async function signUpMember(input: MemberSignUpInput): Promise<{ error: string | null }> {
   const email = input.email.trim();
+  const captchaToken = input.captchaToken ?? undefined;
 
   // Check for stored referral code from URL/localStorage
   let referralDriverId: number | null = null;
@@ -138,7 +148,7 @@ export async function signUpMember(input: MemberSignUpInput): Promise<{ error: s
     .eq('email', email)
     .maybeSingle();
   if (existingRider) {
-    const { error } = await authClient.auth.signInWithPassword({ email, password: input.password });
+    const { error } = await authClient.auth.signInWithPassword({ email, password: input.password, options: { captchaToken } });
     return { error: error ? ALREADY_SIGNED_IN_ERROR : null };
   }
 
@@ -146,6 +156,7 @@ export async function signUpMember(input: MemberSignUpInput): Promise<{ error: s
     email,
     password: input.password,
     options: {
+      captchaToken,
       emailRedirectTo: `${window.location.origin}/`,
       data: {
         name: input.name,
@@ -161,10 +172,10 @@ export async function signUpMember(input: MemberSignUpInput): Promise<{ error: s
 
   if (authError) {
     if (authError.message.toLowerCase().includes('already registered')) {
-      const { error } = await authClient.auth.signInWithPassword({ email, password: input.password });
+      const { error } = await authClient.auth.signInWithPassword({ email, password: input.password, options: { captchaToken } });
       return { error: error ? ALREADY_SIGNED_IN_ERROR : null };
     }
-    return { error: authError.message };
+    return { error: friendlyAuthError(authError.message) };
   }
 
   const userId = authData.user?.id;
