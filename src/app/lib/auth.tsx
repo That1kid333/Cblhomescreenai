@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { authClient } from './supabase/authClient';
+import { authClient, friendlyAuthError } from './supabase/authClient';
 import keithPhoto from '../../assets/cbl-keith.png';
 
 /**
@@ -82,7 +82,7 @@ type AuthState = {
   profile: MemberProfile | null;
   referralCount: number | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signIn: (email: string, password: string, captchaToken?: string | null) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 };
 
@@ -148,9 +148,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [session?.user?.id]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await authClient.auth.signInWithPassword({ email, password });
-    return { error: error ? error.message : null };
+  const signIn = useCallback(async (email: string, password: string, captchaToken?: string | null) => {
+    const { error } = await authClient.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken: captchaToken ?? undefined },
+    });
+    return { error: error ? friendlyAuthError(error.message) : null };
   }, []);
 
   const signOut = useCallback(async () => {

@@ -25,6 +25,7 @@ import { useAuth, firstNameOf } from '../lib/auth';
 import { signUpMember, authClient, lookupReferrerByCode } from '../lib/supabase/authClient';
 import { captureRefFromUrl } from '../lib/referral';
 import { trackEvent } from '../lib/analytics';
+import { TurnstileCheck, useBotCheck } from '../components/TurnstileCheck';
 
 const GOLD = '#C99742';
 const DISPLAY = "'myriad-pro', 'Source Sans 3', sans-serif";
@@ -295,13 +296,17 @@ export function Login() {
   const [siStatus, setSiStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [siError, setSiError] = useState('');
 
+  const joinCheck = useBotCheck();
+  const signInCheck = useBotCheck();
+
   const handleSignIn = async (e: React.FormEvent | React.KeyboardEvent) => {
     e.preventDefault();
     if (siStatus === 'loading') return;
     setSiStatus('loading');
     setSiError('');
-    const { error } = await signIn(siEmail.trim(), siPassword);
+    const { error } = await signIn(siEmail.trim(), siPassword, signInCheck.token);
     if (error) {
+      signInCheck.reset();
       setSiStatus('error');
       setSiError(error);
     } else {
@@ -351,6 +356,7 @@ export function Login() {
       setStatus('success');
       return;
     }
+    if (!joinCheck.token) return; // the button is off until the check passes
     setStatus('loading');
     setErrorMessage('');
     const { error } = await signUpMember({
@@ -359,8 +365,10 @@ export function Login() {
       phone,
       password,
       smsOptIn: Boolean(phone.trim() && smsConsent),
+      captchaToken: joinCheck.token,
     });
     if (error) {
+      joinCheck.reset();
       setStatus('error');
       setErrorMessage(error);
     } else {
@@ -462,6 +470,7 @@ export function Login() {
                       required
                     />
                   </div>
+                  <TurnstileCheck key="signin" {...signInCheck.props} />
                   <button
                     type="submit"
                     className="btn btn-primary"
@@ -607,7 +616,8 @@ export function Login() {
                         </label>
                       </div>
 
-                      <button type="submit" className="btn btn-primary" disabled={status === 'loading'}>
+                      <TurnstileCheck key="join" required {...joinCheck.props} />
+                      <button type="submit" className="btn btn-primary" disabled={status === 'loading' || !joinCheck.token}>
                         {status === 'loading' ? 'Creating account…' : <>Create My Free Account <span className="arr">→</span></>}
                       </button>
 
