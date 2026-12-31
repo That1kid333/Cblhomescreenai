@@ -163,7 +163,7 @@ export function TurnstileCheck({ onToken, round, required = false }: Props) {
           {required && (
             <>
               {' or '}
-              <a href={APP_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#fff' }}>
+              <a href={APP_URL} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', textDecoration: 'underline' }}>
                 join in the CBL App
               </a>
             </>
